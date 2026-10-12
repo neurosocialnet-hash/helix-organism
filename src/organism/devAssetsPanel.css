@@ -1,0 +1,9 @@
+.dev-assets-panel{max-width:900px;margin:16px auto;padding:24px}
+.dev-assets-panel form,.dev-assets-panel li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
+.dev-assets-panel label{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.dev-assets-panel input,.dev-assets-panel button{padding:10px;border:1px solid #38f6ff;background:#06131b;color:#d8f8ff;border-radius:5px;font:inherit}
+.dev-assets-panel button{cursor:pointer}.dev-assets-panel button:disabled{opacity:.5;cursor:wait}
+.dev-assets-panel ul{list-style:none;padding:0}.dev-assets-panel li{padding:12px;border-bottom:1px solid #245362}
+.dev-assets-panel output{display:block;color:#ffd378;margin:14px 0}.dev-assets-panel a{color:#38f6ff}
+.dev-asset-logo{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:9px;padding:6px;box-sizing:border-box;flex-shrink:0}
+.dev-assets-panel li>span{flex:1;min-width:100px}

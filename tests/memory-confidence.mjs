@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {calibrateMemoryConfidence} from '../src/organism/memoryConfidence.js';
+import {aggregateProposals,allocateResources} from '../src/organism/hiveIntelligence.js';
+const sample=(id,confidence,reward)=>({id,asset:'BTC',confidence,reward});
+assert.equal(calibrateMemoryConfidence({available:true,samples:[sample('same',.8,.01),sample('same',.8,.01)]}).samples,1);
+assert.equal(calibrateMemoryConfidence({available:true,samples:Array.from({length:40},(_,i)=>sample(i,.8,-.01))}).minimumConfidence,null);
+const learned=calibrateMemoryConfidence({available:true,samples:[...Array.from({length:40},(_,i)=>sample(i,.8,.01)),...Array.from({length:40},(_,i)=>sample(i+40,.4,-.03))]});
+assert.equal(learned.minimumConfidence,.8);assert.equal(learned.sourceWrites,0);
+const group=aggregateProposals([{beeId:'1',asset:'BTC',intent:'ENTRY_PROPOSAL',confidence:.9,risk:.1,rctAuthorized:true,technicalConfirmed:true}]);
+const market={price:100,quoteTime:Date.now(),marketOpen:true,volatility:.01,liquidityNotional:10000,spreadBps:1,slippageBps:1,rewardRisk:2,exitFeasible:true};
+const ctx={portfolio:{equity:100,cash:100,exposure:0,positions:{},periodLoss:0},markets:{BTC:market}};
+assert.equal(allocateResources(group,ctx,{confidenceCalibration:learned}).directives[0].decision,'APPROVE');
+const unknown=allocateResources(group,ctx,{confidenceCalibration:{status:'INSUFFICIENT_EVIDENCE',samples:0}});
+assert.equal(unknown.rules.minimumConfidence,null);assert(unknown.directives[0].reasons.includes('MEMORY_CONFIDENCE_UNCALIBRATED'));assert.equal(unknown.resources.allocated,0);
+console.log('Memory confidence calibration, deduplication and missing evidence checks passed');

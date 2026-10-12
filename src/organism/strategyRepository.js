@@ -1,0 +1,54 @@
+import {GITHUB_SIGNAL_STRATEGIES} from './githubSignalStrategies.js';
+import {CANDLE_STRATEGIES} from './candleStrategies.js';
+import {EAGLE_ACTION_STRATEGY} from './eagleActionLogic.js';
+const copy=value=>JSON.parse(JSON.stringify(value));
+
+export const FAST_STRATEGY_IDS=Object.freeze(['FAST_BUY_DIP_SELL_RALLY','FAST_RSI_REVERSAL','FAST_EMA_MOMENTUM','FAST_DONCHIAN_BREAKOUT']);
+export const STRATEGY_CATALOG=Object.freeze([
+  {id:'FAST_BUY_DIP_SELL_RALLY',name:'FAST DIP / RALLY REVERSION',version:'1.0.0',family:'FAST_MEAN_REVERSION',fast:true,roles:['SCOUT','ANALYST','HARVESTER','WARRIOR'],scenarios:['REVERSAL','RANGE','TREND'],assets:['SPY','QQQ','IBEX','NVDA','ASML','TSM','BTC'],indicators:[{type:'ZSCORE',period:20},{type:'RETURN',period:1}],entry:'BUY TEMPORAL DOWNSIDE DEVIATION ONLY WITH INFORMATION/RISK GATE',exit:'SELL UPSIDE DEVIATION OR RISK EXIT',risk:{maxPositionPct:.02,maxDrawdownPct:.035,stopAtr:1.1},validation:'PAPER_TESTING',source:{project:'DNA native temporal mean-reversion primitive',url:'LOCAL',license:'PROJECT_NATIVE'}},
+  {id:'FAST_RSI_REVERSAL',name:'FAST RSI REVERSAL',version:'1.0.0',family:'FAST_MEAN_REVERSION',fast:true,roles:['SCOUT','ANALYST','HARVESTER'],scenarios:['REVERSAL','RANGE'],assets:['SPY','QQQ','IBEX','NVDA','ASML','TSM','BTC'],indicators:[{type:'RSI',period:14}],entry:'RSI EXTREME + INFORMATION/RISK GATE',exit:'RSI NORMALIZATION OR RISK EXIT',risk:{maxPositionPct:.02,maxDrawdownPct:.035},validation:'PAPER_TESTING',source:{project:'Canonical RSI rule · native implementation',url:'LOCAL',license:'PROJECT_NATIVE'}},
+  {id:'FAST_EMA_MOMENTUM',name:'FAST EMA MOMENTUM',version:'1.0.0',family:'FAST_MOMENTUM',fast:true,roles:['SCOUT','WARRIOR','ANALYST'],scenarios:['TREND'],assets:['SPY','QQQ','IBEX','NVDA','ASML','TSM','BTC'],indicators:[{type:'EMA',period:8},{type:'EMA',period:21}],entry:'EMA8/21 DIRECTION + RETURN CONFIRMATION + INFORMATION/RISK GATE',exit:'MOMENTUM REVERSAL OR RISK EXIT',risk:{maxPositionPct:.02,maxDrawdownPct:.04},validation:'PAPER_TESTING',source:{project:'Canonical EMA momentum · native implementation',url:'LOCAL',license:'PROJECT_NATIVE'}},
+  {id:'FAST_DONCHIAN_BREAKOUT',name:'FAST DONCHIAN BREAKOUT',version:'1.0.0',family:'FAST_BREAKOUT',fast:true,roles:['SCOUT','WARRIOR'],scenarios:['TREND'],assets:['SPY','QQQ','IBEX','NVDA','ASML','TSM','BTC'],indicators:[{type:'DONCHIAN',period:20}],entry:'20-SAMPLE BREAKOUT + INFORMATION/RISK GATE',exit:'FAILED BREAKOUT OR RISK EXIT',risk:{maxPositionPct:.02,maxDrawdownPct:.04},validation:'PAPER_TESTING',source:{project:'Canonical Donchian breakout · native implementation',url:'LOCAL',license:'PROJECT_NATIVE'}},
+  {id:'TREND_EMA_12_26',name:'EMA CROSS 12/26',version:'1.0.0',family:'TREND',roles:['SCOUT','ANALYST','WARRIOR'],scenarios:['TREND'],assets:['SPY','QQQ','IBEX','NVDA','ASML','TSM','BTC'],indicators:[{type:'EMA',period:12},{type:'EMA',period:26},{type:'ATR',period:14}],entry:'EMA12 CROSSES ABOVE EMA26',exit:'EMA12 CROSSES BELOW EMA26 OR ATR STOP',risk:{maxPositionPct:.05,maxDrawdownPct:.08,stopAtr:1.5,takeProfitAtr:2.5},validation:'IMPORTED',source:{project:'QuantConnect LEAN · EmaCrossAlphaModel',url:'https://github.com/QuantConnect/Lean/blob/master/Algorithm.Framework/Alphas/EmaCrossAlphaModel.py',license:'Apache-2.0'}},
+  {id:'TIME_SERIES_MOMENTUM',name:'TIME-SERIES MOMENTUM',version:'1.0.0',family:'MOMENTUM',roles:['SCOUT','ANALYST','WARRIOR'],scenarios:['TREND'],assets:['SPY','QQQ','IBEX','GLD','TLT','BTC'],indicators:[{type:'RETURN',period:20},{type:'ATR',period:14}],entry:'POSITIVE TRAILING RETURN WITH VOLATILITY CONTROL',exit:'MOMENTUM REVERSAL OR ATR STOP',risk:{maxPositionPct:.04,maxDrawdownPct:.08,stopAtr:2},validation:'RESEARCH_REFERENCE',source:{project:'A Century of Evidence on Trend-Following Investing',url:'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2993026',license:'RESEARCH_RULES_ONLY'}},
+  {id:'BOLLINGER_MEAN_REVERSION',name:'BOLLINGER MEAN REVERSION',version:'1.0.0',family:'MEAN_REVERSION',roles:['SCOUT','ANALYST','HARVESTER'],scenarios:['REVERSAL','RANGE'],assets:['SPY','QQQ','IBEX','GLD'],indicators:[{type:'BBANDS',period:20,deviation:2},{type:'RSI',period:14},{type:'ATR',period:14}],entry:'LOWER BAND TOUCH + RSI RECOVERY',exit:'BASIS OR UPPER BAND OR ATR STOP',risk:{maxPositionPct:.035,maxDrawdownPct:.06,stopAtr:1.4},validation:'IMPORTED',source:{project:'Freqtrade strategy interface / TA-Lib indicators',url:'https://www.freqtrade.io/en/stable/strategy-customization/',license:'RULES_REIMPLEMENTED'}},
+  {id:'BREAKOUT_ATR',name:'RANGE BREAKOUT + ATR',version:'1.0.0',family:'BREAKOUT',roles:['SCOUT','WARRIOR'],scenarios:['TREND'],assets:['SPY','QQQ','IBEX','NVDA','ASML','TSM','BTC'],indicators:[{type:'MAX',period:20},{type:'MIN',period:20},{type:'ATR',period:14}],entry:'CLOSE ABOVE 20-BAR HIGH',exit:'TRAILING ATR OR 20-BAR LOW',risk:{maxPositionPct:.04,maxDrawdownPct:.07,stopAtr:2},validation:'UNTESTED',source:{project:'Canonical breakout rule',url:'https://www.backtrader.com/docu/strategy/',license:'RULES_REIMPLEMENTED'}},
+  {id:'PAIRS_DISTANCE',name:'PAIRS DISTANCE CONVERGENCE',version:'1.0.0',family:'RELATIVE_VALUE',roles:['ANALYST','HARVESTER'],scenarios:['RANGE','REVERSAL'],assets:['SPY','QQQ','GLD','TLT'],indicators:[{type:'NORMALIZED_DISTANCE',period:60},{type:'ZSCORE',period:20}],entry:'PAIR SPREAD DIVERGES ABOVE VALIDATED THRESHOLD',exit:'SPREAD CONVERGES OR STOP',risk:{maxPositionPct:.03,maxDrawdownPct:.05,stopZ:3},validation:'RESEARCH_REFERENCE',source:{project:'Gatev, Goetzmann & Rouwenhorst pairs trading',url:'https://www.nber.org/papers/w7032',license:'RESEARCH_RULES_ONLY'}},
+  {id:'RSI_TREND_CONFIRMATION',name:'RSI TREND CONFIRMATION',version:'1.0.0',family:'MOMENTUM',roles:['SCOUT','ANALYST','WARRIOR'],scenarios:['TREND','REVERSAL'],assets:['SPY','QQQ','IBEX','DAX','NVDA','ASML','BTC'],indicators:[{type:'RSI',period:14},{type:'EMA',period:50},{type:'ATR',period:14}],entry:'RSI RECOVERS THROUGH 50 WITH PRICE ABOVE EMA50',exit:'RSI LOSES 45 OR ATR STOP',risk:{maxPositionPct:.035,maxDrawdownPct:.06,stopAtr:1.7},validation:'PAPER_TESTING',source:{project:'DNA strategy synthesis',url:'LOCAL',license:'PROJECT_NATIVE'}},
+  {id:'MACD_RHYTHM_ALIGNMENT',name:'MACD RHYTHM ALIGNMENT',version:'1.0.0',family:'TREND',roles:['ANALYST','HARVESTER','WARRIOR'],scenarios:['TREND'],assets:['SPY','QQQ','IBEX','FTSE','DAX','CAC','EUROSTOXX','GLD'],indicators:[{type:'MACD',fast:12,slow:26,signal:9},{type:'ATR',period:14}],entry:'MACD CROSS CONFIRMED BY MARKET RHYTHM',exit:'MACD REVERSAL OR RHYTHM WITHDRAW',risk:{maxPositionPct:.035,maxDrawdownPct:.06,stopAtr:1.8},validation:'PAPER_TESTING',source:{project:'DNA MarketRhythm integration',url:'LOCAL',license:'PROJECT_NATIVE'}},
+  {id:'VOLATILITY_BREAKOUT_FILTERED',name:'VOLATILITY BREAKOUT FILTERED',version:'1.0.0',family:'BREAKOUT',roles:['SCOUT','WARRIOR','DEFENDER'],scenarios:['TREND','SHOCK'],assets:['SPY','QQQ','GLD','VIX','BTC'],indicators:[{type:'MAX',period:20},{type:'ATR',period:14},{type:'VOLATILITY',period:20}],entry:'20-BAR BREAKOUT WITH ACCEPTABLE VOLATILITY REGIME',exit:'TRAILING ATR OR HIVE RISK VETO',risk:{maxPositionPct:.025,maxDrawdownPct:.045,stopAtr:1.6},validation:'PAPER_TESTING',source:{project:'DNA risk-filtered breakout',url:'LOCAL',license:'PROJECT_NATIVE'}},
+  {id:'DEFENSIVE_VOLATILITY',name:'DEFENSIVE VOLATILITY CONTROL',version:'1.0.0',family:'DEFENSIVE',roles:['DEFENDER','MEMORY_KEEPER'],scenarios:['SHOCK','RANGE'],assets:['SPY','QQQ','IBEX','GLD','TLT','VIX','BTC'],indicators:[{type:'ATR',period:14},{type:'VOLATILITY',period:20}],entry:'REDUCE EXPOSURE WHEN VOLATILITY EXCEEDS LIMIT',exit:'RESTORE ONLY AFTER RISK NORMALIZES',risk:{maxPositionPct:.02,maxDrawdownPct:.04},validation:'UNTESTED',source:{project:'DNA risk policy',url:'LOCAL',license:'PROJECT_NATIVE'}},
+  {id:'CASH_ABSTENTION',name:'CASH / ABSTENTION',version:'1.0.0',family:'ABSTENTION',roles:['SCOUT','ANALYST','HARVESTER','DEFENDER','WARRIOR','MEMORY_KEEPER'],scenarios:['TREND','REVERSAL','RANGE','SHOCK'],assets:['SPY','QQQ','IBEX','FTSE','DAX','CAC','EUROSTOXX','NVDA','ASML','TSM','NEE','IBE','GLD','TLT','VIX','BTC'],indicators:[],entry:'NO TRADE WHEN EXPECTED EDGE DOES NOT EXCEED COST AND RISK',exit:'REMAIN IN CASH',risk:{maxPositionPct:0,maxDrawdownPct:0},validation:'SAFETY_BASELINE',source:{project:'DNA mandatory safety policy',url:'LOCAL',license:'PROJECT_NATIVE'}}
+  ,...GITHUB_SIGNAL_STRATEGIES,...CANDLE_STRATEGIES,EAGLE_ACTION_STRATEGY
+]);
+
+const byId=id=>STRATEGY_CATALOG.find(strategy=>strategy.id===id);
+export const strategyById=byId;
+const roleBase={SCOUT:'BREAKOUT_ATR',ANALYST:'BOLLINGER_MEAN_REVERSION',HARVESTER:'PAIRS_DISTANCE',DEFENDER:'DEFENSIVE_VOLATILITY',WARRIOR:'TREND_EMA_12_26',MEMORY_KEEPER:'CASH_ABSTENTION'};
+
+export function createBeeStrategyProfile(role='SCOUT'){
+  const base=byId(roleBase[role]||'CASH_ABSTENTION');
+  return {baseStrategyId:base.id,baseVersion:base.version,baseParameters:copy(base.risk),activeStrategyId:base.id,activeVersion:base.version,activeParameters:copy(base.risk),defensiveStrategyId:'DEFENSIVE_VOLATILITY',abstentionStrategyId:'CASH_ABSTENTION',parameterMutations:[],validationStatus:'PAPER_TESTING',paperTrades:0,learningReward:0,monetaryPnl:0,lastStrategyChange:null};
+}
+
+export function ensureBeeStrategy(bee){
+  const defaults=createBeeStrategyProfile(bee.role);
+  bee.strategyProfile={...defaults,...(bee.strategyProfile||{}),baseParameters:{...defaults.baseParameters,...(bee.strategyProfile?.baseParameters||{})},activeParameters:{...defaults.activeParameters,...(bee.strategyProfile?.activeParameters||{})}};
+  bee.strategy=byId(bee.strategyProfile.activeStrategyId)?.name||defaults.activeStrategyId;
+  return bee.strategyProfile;
+}
+
+export function strategyForScenario(bee,scenario){
+  const profile=ensureBeeStrategy(bee),active=byId(profile.activeStrategyId),defensive=byId(profile.defensiveStrategyId),fallback=byId(profile.abstentionStrategyId);
+  if(['SHOCK','CORRELATION_SHOCK','VOLATILITY_SPIKE'].includes(scenario))return defensive||fallback;
+  if(profile.assignmentLocked&&active)return active;
+  if(active?.scenarios.includes(scenario))return active;
+  const compatible=STRATEGY_CATALOG.find(item=>item.roles.includes(bee.role)&&item.scenarios.includes(scenario)&&item.id!=='CASH_ABSTENTION');
+  return compatible||fallback;
+}
+
+export function applyStrategyToBee(bee,strategyId,reason='MANUAL_ASSIGNMENT'){
+  const strategy=byId(strategyId);if(!strategy)return false;const profile=ensureBeeStrategy(bee);profile.activeStrategyId=strategy.id;profile.activeVersion=strategy.version;profile.activeParameters=copy(strategy.risk);profile.assignmentLocked=true;profile.assignmentSource=reason;profile.validationStatus='PAPER_TESTING';profile.lastStrategyChange={tick:Date.now(),reason};bee.strategy=strategy.name;return true;
+}
+
+export function strategySnapshot(){return copy(STRATEGY_CATALOG)}

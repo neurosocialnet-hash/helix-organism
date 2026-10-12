@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {refreshConsolidatedLearning} from '../src/organism/refreshConsolidatedLearning.js';
+const organism={},base={source:'C_CONSOLIDATED_MEMORY',access:'READ_ONLY',sourceWrites:0,status:'NO_VALIDATED_THRESHOLD',samples:38,liveReadiness:{ready:false,historicalConsolidated:false}};
+let release,reads=0;
+const fetcher=()=>{reads++;return new Promise(resolve=>release=resolve)};
+const first=refreshConsolidatedLearning(organism,fetcher),second=refreshConsolidatedLearning(organism,fetcher);
+assert.equal(first,second);assert.equal(reads,1);
+release({ok:true,json:async()=>base});await first;
+assert.equal(organism.confidenceCalibration.samples,38);assert.equal(organism.confidenceCalibration.liveReadiness.ready,false);
+await refreshConsolidatedLearning(organism,async()=>({ok:true,json:async()=>({...base,samples:39})}));
+assert.equal(organism.confidenceCalibration.samples,39,'new consolidated learning must replace the previous read while history is pending');
+await refreshConsolidatedLearning(organism,async()=>({ok:false}));assert.equal(organism.confidenceCalibration.status,'UNAVAILABLE');
+assert.equal(organism.memoryConfidencePending,null);
+console.log('PASS incremental Supermemory reads before historical completion, single-flight refresh, updated sample count and failure blocks stale authorization');

@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {refreshChatNews} from '../src/organism/chatNewsContext.js';
+const now=Date.now(),prior={fetchedAt:0,items:[],sources:[]};
+const state=await refreshChatNews(prior,async()=>({ok:true,json:async()=>({news:[{source:'REUTERS',title:'Actual news',publishedAt:'2026-10-07',link:'https://example.org/news'},{source:'UNKNOWN',title:'Excluded'}]})}),now);
+assert.equal(state.items.length,1);assert.equal(state.items[0].date,'2026-10-07');assert.equal(state.items[0].url,'https://example.org/news');
+assert.equal(state.internetConnectionVerified,false);
+const cached=await refreshChatNews(state,()=>{throw Error('should not fetch')},now+1000);assert.equal(cached,state);
+const failure=await refreshChatNews(state,async()=>{throw Error('offline')},now+130000);
+assert.equal(failure.status,'FEED_UNAVAILABLE');assert.equal(failure.items,state.items);assert.equal(failure.fetchedAt,state.fetchedAt);
+assert.equal(prior.items.length,0);
+console.log('PASS online feed context, source/date/link provenance, bounded fetch, cached offline fallback');

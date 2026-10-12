@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import {CANDLE_STRATEGIES,CANDLE_MEMORY_DIRECTIVE,normalizeCandles,resampleThreeHours,wilderAtr,seededEma,evaluateCandleStrategy,configureCandleCohort} from '../src/organism/candleStrategies.js';
+import {StrategyTechnicalEngine} from '../src/organism/strategyTechnicalEngine.js';
+import {BeePolicy} from '../src/organism/beePolicy.js';
+import {strategyOperationContext,STRATEGY_OPERATION_MODE} from '../src/organism/strategyOperationMode.js';
+import {aggregateProposals,allocateResources} from '../src/organism/hiveIntelligence.js';
+import {generateBeeProposals} from '../src/organism/beeProposals.js';
+import {applyStrategyToBee} from '../src/organism/strategyRepository.js';
+const now=Math.floor(Date.now()/10800000)*10800000;
+const bars=(n,ms,price=i=>100+i)=>Array.from({length:n},(_,i)=>{const close=price(i);return {time:now-(n-i)*ms,open:close-.25,high:close+1,low:close-1,close,volume:100};});
+const packet=(interval,candles)=>({provider:'YAHOO_FINANCE',interval,candles});
+const [st,ha,vol]=CANDLE_STRATEGIES;
+for(const s of CANDLE_STRATEGIES){const reference=fs.readFileSync(`docs/github-strategies/${s.source.id}.py.source`);assert.equal(crypto.createHash('sha256').update(reference).digest('hex'),s.source.sha256);assert(!s.assets.includes('BTC'));assert.equal(s.scope,'PAPER_ONLY');assert.equal(s.confidenceValidated,false);}
+assert.deepEqual(seededEma([1,2,3,4],3),[null,null,2,3]);
+assert.equal(wilderAtr(bars(16,3600000,()=>100)).at(-1),2);
+const rising=bars(240,3600000),falling=bars(240,3600000,i=>500-i);
+assert.equal(evaluateCandleStrategy(st.id,packet('60m',rising),{now}).entry,true);
+assert.equal(evaluateCandleStrategy(st.id,packet('60m',falling),{hasPosition:true,now}).exit,true);
+const jump=bars(120,300000,i=>i===119?1000:200-i);
+assert.equal(evaluateCandleStrategy(ha.id,packet('5m',jump),{now}).entry,true);
+assert.equal(evaluateCandleStrategy(ha.id,packet('5m',bars(120,300000)),{now}).entry,false,'an existing bullish state is not a new EMA cross');
+const spike=bars(60,3600000,i=>i===59?150:100),drop=bars(60,3600000,i=>i===59?50:100);
+assert.equal(evaluateCandleStrategy(vol.id,packet('60m',spike),{now}).entry,true);
+assert.equal(evaluateCandleStrategy(vol.id,packet('60m',drop),{hasPosition:true,now}).exit,true);
+assert.equal(resampleThreeHours(spike).length,20);assert.equal(resampleThreeHours(spike.slice(1)).length,19,'incomplete 3h buckets are excluded');
+assert.equal(normalizeCandles([{...rising[0],high:0},{...rising[0],volume:null},{...rising[0],time:now},rising[0],rising[0]],3600000,now).length,1);
+for(const s of CANDLE_STRATEGIES){assert.equal(evaluateCandleStrategy(s.id,null,{now}).ready,false);assert.equal(evaluateCandleStrategy(s.id,{provider:'SYNTHETIC',interval:s.interval,candles:rising},{now}).ready,false);}
+assert.equal(evaluateCandleStrategy(st.id,packet('60m',rising),{now:now+86400000}).reason,'OHLCV_STALE');
+const technical=new StrategyTechnicalEngine();technical.candles['SPY:60m']=packet('60m',rising.map(r=>({...r,time:r.time+Date.now()-now})));assert(technical.evaluate(st,'SPY').ready);
+const policy=new BeePolicy();const assigned=()=>policy.bees.filter(b=>b.strategyProfile.assignmentSource==='GITHUB_CANDLE_COHORT');assert.equal(assigned().length,48);assert.equal(new Set(assigned().map(b=>b.strategyProfile.activeStrategyId)).size,3);const ids=assigned().map(b=>b.id);configureCandleCohort(policy);assert.deepEqual(assigned().map(b=>b.id),ids);
+const snapshot={executionMode:'PAPER',state:{strategyOperationMode:STRATEGY_OPERATION_MODE},confidenceCalibration:null,economy:{enabled:true,timestamp:now},opportunities:[{asset:'SPY',confidence:0,risk:.9}],market:{assets:{SPY:{price:340,quoteTimestamp:now}}},feeds:{}};
+const refs=[{asset:'SPY',projectId:'ISOLATED_TEST_DEV'}];
+const optional=strategyOperationContext(snapshot,refs,'SPY',now,st.id);assert(optional.ready);assert.equal(optional.memoryRequired,false);assert.equal(optional.memoryReady,false);assert(!strategyOperationContext(snapshot,refs,'SPY',now,'TIME_SERIES_MOMENTUM').ready);
+assert(!strategyOperationContext({...snapshot,economy:{enabled:false}},refs,'SPY',now,st.id).ready);assert(!strategyOperationContext(snapshot,[],'SPY',now,st.id).ready);
+const p={beeId:'TEST',asset:'SPY',intent:'ENTRY_PROPOSAL',strategyId:st.id,strategyFamily:st.family,confidence:.2,risk:.9,rctAuthorized:true,technicalConfirmed:true,memoryDirective:CANDLE_MEMORY_DIRECTIVE,operationContext:optional,candleTime:now-3600000,signalExpiresAt:now+3600000};
+const market={price:340,quoteTime:now,marketOpen:true,volatility:.01,liquidityNotional:100000,spreadBps:1,slippageBps:1,exitFeasible:true};
+const context={mode:'PAPER',executionOwner:'HELIX',strategyOperationMode:STRATEGY_OPERATION_MODE,now,portfolio:{equity:100,cash:100,exposure:0,positions:{},periodLoss:0},markets:{SPY:market}};
+const decide=(proposal=p,c=context,memory=null)=>allocateResources(aggregateProposals([proposal]),c,{confidenceCalibration:memory}).directives[0];
+for(const memory of [null,{status:'INSUFFICIENT_EVIDENCE',samples:0,checkedAt:0},{status:'CALIBRATED',samples:100,minimumConfidence:1,checkedAt:now}]){const d=decide(p,context,memory);assert.equal(d.decision,'APPROVE');assert(d.allocatedNotional<=.10000001);assert.equal(d.confidenceValidated,false);assert.equal(d.effectiveMinimumConfidence,null);assert.equal(d.memoryRole,'OPTIONAL_CONTEXT_RESULTS_ONLY');}
+assert.notEqual(decide(p,{...context,mode:'LIVE'}).decision,'APPROVE');assert.notEqual(decide({...p,signalExpiresAt:now-1}).decision,'APPROVE');assert.notEqual(decide(p,{...context,markets:{SPY:{...market,spreadBps:100}}}).decision,'APPROVE');assert.notEqual(decide({...p,asset:'BTC'},{...context,markets:{BTC:market}}).decision,'APPROVE');
+const live=decide({...p,risk:0},{...context,mode:'LIVE',markets:{SPY:{...market,rewardRisk:2}}},{status:'CALIBRATED',samples:100,minimumConfidence:.1,checkedAt:now,liveReadiness:{ready:true}});assert(live.reasons.includes('PAPER_ONLY_STRATEGY'));
+assert.notEqual(decide({...p,strategyId:'TIME_SERIES_MOMENTUM'}).decision,'APPROVE','the new memory directive does not authorize unrelated strategies');
+const single=new BeePolicy({population:1});applyStrategyToBee(single.bees[0],st.id);single.gameDevsReferences=refs;single.gameDevsAnalysisAssets=['SPY'];single.technical.candles['SPY:60m']=packet('60m',bars(240,3600000).map(r=>({...r,time:r.time+Date.now()-now})));const liveSnapshot={...snapshot,economy:{enabled:true,timestamp:Date.now()}};generateBeeProposals(single,liveSnapshot,{});assert.equal(single.proposals[0].intent,'ENTRY_PROPOSAL');assert.equal(single.proposals[0].memoryDirective,CANDLE_MEMORY_DIRECTIVE);
+console.log('PASS real closed OHLCV, exact ATR/EMA seeds, trend and breakout entry/exit, no partial/future/stale candles, cohort, no-memory PAPER proposals and capped allocation, LIVE/BTC/cost protection');

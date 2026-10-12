@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "scope": "LOCAL_CONFIGURATION_REQUIRED",
+  "reason": "Stored learning and execution identifiers are not published",
+  "closedExecutions": [],
+  "excludedIdentifiers": [],
+  "financeLedgerPreserved": true
+}

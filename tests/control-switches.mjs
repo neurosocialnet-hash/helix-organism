@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {setSevenBeeRunning} from '../server/sevenBeeControl.js';
+const fusion={endpoint:'http://127.0.0.1:8787',sevenBeeState:async()=>({mode:'PAPER'})};let calls=0;
+const fetchImpl=async(url,options)=>{calls++;assert.equal(url,fusion.endpoint+'/api/run');assert.deepEqual(JSON.parse(options.body),{running:false});return {ok:true,json:async()=>({ok:true,running:false})};};
+assert.deepEqual(await setSevenBeeRunning(fusion,{running:false},fetchImpl),{ok:true,running:false});
+await assert.rejects(setSevenBeeRunning(fusion,{running:'true'},fetchImpl),/booleano/);
+await assert.rejects(setSevenBeeRunning({...fusion,sevenBeeState:async()=>({mode:'LIVE'})},{running:true},fetchImpl),/PAPER/);
+assert.equal(calls,1,'invalid or live mode never reaches run endpoint');
+await assert.rejects(setSevenBeeRunning(fusion,{running:true},async()=>({ok:true,json:async()=>({ok:true,running:false})})),/confirm/);
+console.log('PASS central 7Bee control validates input, PAPER mode and confirmed state');

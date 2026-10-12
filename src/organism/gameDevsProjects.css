@@ -1,0 +1,16 @@
+.dev-project-gallery{margin:22px 0;color:#e9f8ff}
+.dev-project-gallery-header,.dev-project-card header,.dev-project-card footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dev-project-gallery-header h3{font-size:22px;margin:6px 0 16px;text-shadow:0 0 12px #49ceff66}
+.dev-project-gallery-header small{color:#7be4ff;letter-spacing:.12em}
+.dev-project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
+.dev-project-card{--dev-accent:#c494ff;background:linear-gradient(145deg,#091724,#05070c);border:1px solid var(--dev-accent);border-radius:12px;padding:18px;box-shadow:0 0 17px #c494ff25;overflow-wrap:anywhere;font-size:15px}
+.dev-project-card[data-action=BUY]{--dev-accent:#48ef98}.dev-project-card[data-action=SELL]{--dev-accent:#ff687f}
+.dev-project-card[data-selected=true]{outline:2px solid var(--dev-accent);outline-offset:3px}
+.dev-project-card header strong{font-size:25px;color:var(--dev-accent);text-shadow:0 0 12px color-mix(in srgb,var(--dev-accent),transparent 55%)}
+.dev-project-stage,.dev-project-stickers span,.dev-project-stickers b{border:1px solid color-mix(in srgb,var(--dev-accent),transparent 50%);border-radius:6px;padding:5px 8px;font-size:13px;color:#deefff;background:#0b1a26}
+.dev-project-stickers{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}.dev-project-stickers b{color:var(--dev-accent)}
+.dev-project-thesis{line-height:1.6;white-space:pre-wrap;max-height:140px;overflow:auto}
+.dev-project-progress{height:5px;background:#233044;border-radius:5px;margin:18px 0}.dev-project-progress i{display:block;height:100%;background:var(--dev-accent);box-shadow:0 0 10px var(--dev-accent)}
+.dev-project-card dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 20px}.dev-project-card dt{color:#96b6cc;font-size:13px}.dev-project-card dd{margin:6px 0;font-size:16px}
+.dev-project-card footer small{color:#a6bed4}.dev-project-card button{background:#08121d;border:1px solid var(--dev-accent);color:#f2f8ff;border-radius:7px;padding:9px 12px;cursor:pointer;font-size:14px}
+.dev-project-card button:hover,.dev-project-card button:focus-visible{box-shadow:0 0 12px var(--dev-accent)}

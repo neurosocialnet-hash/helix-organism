@@ -1,0 +1,17 @@
+﻿import assert from 'node:assert/strict';
+import {aggregateProposals,allocateResources} from '../src/organism/hiveIntelligence.js';
+const now=Date.now();
+const resource={asset:'BTC-USD',strategyId:'BOLLINGER_MEAN_REVERSION',minimumConfidence:.2,samples:220,memoryId:'graft',scope:'PAPER_ONLY'};
+const policy={status:'INSUFFICIENT_EVIDENCE',samples:0,checkedAt:now,experimentalPaper:{enabled:true,resources:[resource]}};
+const group=aggregateProposals([{beeId:'B1',asset:'BTC-USD',strategyId:resource.strategyId,intent:'ENTRY_PROPOSAL',confidence:.8,risk:.1,rctAuthorized:true,technicalConfirmed:true}]);
+const ctx={mode:'PAPER',portfolio:{equity:1000,cash:1000,exposure:0,positions:{},periodLoss:0},markets:{'BTC-USD':{price:100,quoteTime:now,marketOpen:true,volatility:.01,liquidityNotional:1e6,spreadBps:1,slippageBps:1,rewardRisk:2,exitFeasible:true}}};
+const decide=(context=ctx,calibration=policy)=>allocateResources(group,context,{confidenceCalibration:calibration}).directives[0];
+const paper=decide();assert.equal(paper.decision,'APPROVE');assert.equal(paper.confidenceValidated,false);assert.equal(paper.confidenceBasis,'SIMULATED_PAPER_EXPERIMENTAL');assert(paper.allocatedNotional<=1);assert.deepEqual(paper.memoryResources,['graft']);
+assert.equal(decide({...ctx,mode:'REAL'}).decision,'WAIT');
+assert.equal(decide({...ctx,mode:undefined}).decision,'WAIT');
+assert.equal(decide(ctx,{...policy,checkedAt:now-1000000}).decision,'WAIT');
+assert.equal(decide(ctx,{...policy,experimentalPaper:{enabled:true,resources:[{...resource,strategyId:'UNRELATED'}]}}).decision,'WAIT');
+assert.equal(decide(ctx,{...policy,experimentalPaper:{enabled:true,resources:[{...resource,asset:'ETH-USD'}]}}).decision,'WAIT');
+const missing=decide({...ctx,markets:{'BTC-USD':{...ctx.markets['BTC-USD'],rewardRisk:null}}});assert.equal(missing.decision,'WAIT');assert(missing.reasons.includes('MISSING_REWARDRISK'));assert(!missing.reasons.includes('REWARD_RISK_LIMIT'));
+assert.equal(decide({...ctx,markets:{'BTC-USD':{...ctx.markets['BTC-USD'],quoteTime:now-1000000}}}).decision,'WAIT');
+console.log('PASS experimental PAPER matching, size limit, missing/stale evidence, REAL exclusion and market gates');

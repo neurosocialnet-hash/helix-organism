@@ -1,0 +1,22 @@
+<!doctype html><html><meta charset="utf-8"><title>V8.7 ISOLATED UI TEST</title><style>body{margin:0;background:#000;color:#fff}#test-result{position:fixed;top:0;left:0;z-index:99999;background:#123;padding:10px;font:12px monospace}</style><output id="test-result">RUNNING</output>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {OrganismDashboard} from '../src/organism/organismUI.js';
+import {MarketOrganism} from '../src/organism/marketOrganism.js';
+const result=document.querySelector('#test-result');window.addEventListener('error',e=>{result.textContent='FAIL '+e.message;document.body.dataset.test='FAIL';});
+window.addEventListener('unhandledrejection',e=>{result.textContent='FAIL '+e.reason;document.body.dataset.test='FAIL';});
+// All requests are mocked. This test never contacts the real backend or broker.
+globalThis.fetch=async url=>({ok:true,status:200,text:async()=>'',json:async()=>String(url).includes('/connectome/status')?{available:true,connections:16847997,synapses:54492922,release:'783'}:String(url).includes('/execution/status')?{mode:'disabled',liveEnabled:false,activeTrade:false}:String(url).includes('/learning')?{available:true,restored:false,samples:0,consolidatedDays:0}:String(url).includes('/admin/status')?{version:'8.7.0',host:{freeMemory:1,totalMemory:2,cpuCount:4},process:{cpu:{user:0,system:0},heapUsed:1,heapTotal:2},services:{trading212:{broker:'TEST',environment:'demo',readOnly:true,liveOrders:false},executionLocked:true,automaticPaperTrading:true}}:{reports:[],connections:[]}});
+const org=new MarketOrganism();org.ingestNews([{title:'TEST Nasdaq technology growth',source:'FIXTURE'}]);org.step({assets:{spy:{price:100,change:1,quoteTimestamp:Date.now(),marketState:'REGULAR'}},risk:.2,volatility:.2,trend:.6,volume:.5,institutionalFlow:.5,sentiment:.5,correlation:.4});
+const ui=new OrganismDashboard(org);ui.show('multidimensional');window.testDashboard=ui;
+setTimeout(()=>{try{
+const check=(value,message)=>{if(!value)throw Error(message);};
+for(const mode of ['neon','nested','reactable','all']){const button=ui.views.multidimensional.querySelector(`[data-dimension="${mode}"]`);check(button,'missing tab '+mode);button.click();check(ui.views.multidimensional.querySelector('.dimension-deck').dataset.dimensionMode===mode,'tab switch '+mode);}
+ui.views.multidimensional.querySelector('[data-dimension="neon"]').click();
+check(ui.views.organism.querySelector('#organismLife').tagName==='CANVAS','life cycle canvas');
+check(ui.equalizers[0].options.sensitivity===1.9&&ui.equalizers[0].options.radialSpikeGradient,'noise improvements');
+check(ui.views['full-connectome'].querySelector('#fullConnectomeStatus').textContent.includes('16'),'connectome status');
+const paper=ui.paperTrading;paper.form.dispatchEvent(new Event('submit',{cancelable:true}));check(paper.accounts.DEMO.trades.length>=1,'paper buy');paper.form.elements.side.value='SELL';paper.form.dispatchEvent(new Event('submit',{cancelable:true}));check(paper.accounts.DEMO.trades.at(-1).side==='SELL','paper sell');
+document.body.dataset.test='PASS';result.textContent='PASS · 4 TABS / CONNECTOME / LIFE CYCLE / NOISE / PAPER BUY + SELL';
+}catch(e){document.body.dataset.test='FAIL';result.textContent='FAIL '+e.message;}},1800);
+</script></html>

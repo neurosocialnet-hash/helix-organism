@@ -1,0 +1,8 @@
+{
+  "font": "Gunship Regular v4",
+  "source": "https://iconian.com/fonts/gun4.zip",
+  "glyphs": 218,
+  "missing": [],
+  "fallback": "Arial only for missing glyphs",
+  "license": "Free for non-commercial use; see included author license and https://www.iconian.com/commercial.html"
+}

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {paperOperationEpisode,paperOperationChart} from '../src/organism/paperOperationChart.js';
+const buy={id:1,event_key:'BUY1',asset:'BTC',paper_or_live:'PAPER',event_type:'BUY',quantity:1,entry_price:100,timestamp:'2026-10-07T10:00:00Z'};
+const sell={id:2,event_key:'SELL1',asset:'BTC',paper_or_live:'PAPER',event_type:'SELL',quantity:1,exit_price:90,realized_pnl:-10.2,timestamp:'2026-10-07T10:05:00Z'};
+const snapshot={finance:{state:{ledgerTrades:[sell,buy]}},bee:{technical:{history:{BTC:[{time:Date.parse('2026-10-07T10:02:00Z'),close:95}]}}}};
+const selected={financeEventKey:'BUY1',asset:'BTC'};
+const e=paperOperationEpisode(selected,snapshot);assert.equal(e.closed,true);assert.equal(e.net,-10.2);assert.equal(e.points.length,3);
+const markup=paperOperationChart(selected,snapshot);assert(markup.includes('data-operation-marker="BUY"'));assert(markup.includes('data-operation-marker="SELL"'));assert(markup.includes('PÉRDIDA'));
+const open=paperOperationEpisode(selected,{finance:{state:{ledgerTrades:[buy]}}});assert.equal(open.closed,false);assert.equal(open.exits.length,0);assert.equal(open.net,null);
+const partial={...sell,quantity:.5};assert.equal(paperOperationEpisode(selected,{finance:{state:{ledgerTrades:[buy,partial]}}}).closed,false);
+const unrelated={...sell,asset:'ETH'};assert.equal(paperOperationEpisode(selected,{finance:{state:{ledgerTrades:[buy,unrelated]}}}).exits.length,0);
+const missing=paperOperationEpisode({financeEventKey:'SELL1',asset:'BTC'},{finance:{state:{ledgerTrades:[sell]}}});assert.equal(missing.completeHistory,false);assert.equal(missing.net,null);
+console.log('PASS chart links actual asset episodes, retains quote path, marks confirmed entry/exit and net loss, excludes unrelated and incomplete histories');

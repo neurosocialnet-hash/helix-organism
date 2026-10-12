@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';
+import {beeAssetChart} from '../src/organism/beeAssetChart.js';
+const bee={id:'BEE-0593',lastProposal:{asset:'QQQ',timeHorizon:'CLOSED_1D',intent:'WAIT',technicalReason:'OJO_RSI_OVERBOUGHT',actionLogic:{rsi:83.19}}},technical={candles:{'QQQ:1d':{asset:'QQQ',interval:'1d',provider:'YAHOO_FINANCE',currency:'USD',fetchedAt:Date.now(),candles:[{time:Date.now()-86400000,close:100},{time:Date.now()-400000,close:101}]}}};
+assert(beeAssetChart(bee,technical).includes('83.19'));assert(beeAssetChart(bee,technical).includes('<polyline'));assert(!beeAssetChart(bee,technical).includes('data-bee-execution="BUY"'));
+const finance={executions:[{asset:'QQQ',action:'BUY',price:100.5,quoteTime:Date.now()-500000,beeIds:['BEE-0593']},{asset:'QQQ',action:'SELL',price:101,quoteTime:Date.now()-300000,beeIds:['BEE-0594']}]};const html=beeAssetChart(bee,technical,finance);assert(html.includes('data-bee-execution="BUY"'));assert(!html.includes('data-bee-execution="SELL"'));assert(beeAssetChart(bee,{candles:{}}).includes('Esperando'));assert(!beeAssetChart(bee,{candles:{}}).includes('<polyline'));
+console.log('PASS real bee asset chart, explicit RSI wait, own confirmed execution markers, no fabricated missing history');

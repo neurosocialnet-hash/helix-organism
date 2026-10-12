@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {validateSevenBeePaperLedger} from '../server/sevenBeePaperLedger.js';
+import {sevenBeeLedgerChart} from '../src/organism/sevenBeePaperSide.js';
+const buy={id:1,ts:Date.parse('2026-10-11T10:00:00Z')/1000,account:'7BEE_PAPER',instrument:'BTC_USD',status:'FILLED',side:'BUY',quantity:.001,price:10000,monetaryPnl:null};
+const sell={...buy,id:2,ts:buy.ts+100,side:'SELL',price:9900,monetaryPnl:-.12};
+const ledger={available:true,source:'7BEE_DURABLE_PAPER_LEDGER',access:'READ_ONLY',sourceWrites:0,operations:[sell,buy]};
+assert.equal(validateSevenBeePaperLedger(ledger).operations.length,2);
+assert.throws(()=>validateSevenBeePaperLedger({...ledger,sourceWrites:1}),/provenance/);
+assert.throws(()=>validateSevenBeePaperLedger({...ledger,operations:[{...buy,account:'HELIX_PAPER'}]}),/Non-PAPER/);
+assert.throws(()=>validateSevenBeePaperLedger({...ledger,operations:[{...buy,mode:'LIVE'}]}),/Non-PAPER/);
+const before=JSON.stringify(ledger),chart=sevenBeeLedgerChart(buy,ledger);
+assert.match(chart,/data-operation-marker="BUY"/);assert.match(chart,/data-operation-marker="SELL"/);assert.match(chart,/7BEE · historial PAPER propio/);assert.match(chart,/PÉRDIDA/);
+assert.equal(JSON.stringify(ledger),before);
+assert.match(sevenBeeLedgerChart(buy,{operations:[buy]}),/Salida pendiente/);
+console.log('PASS read-only 7Bee provenance, account/LIVE exclusion, own entry/exit chart and no source mutation');

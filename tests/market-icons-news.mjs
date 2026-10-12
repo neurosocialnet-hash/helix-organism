@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {assetIdentityMarkup,assetIconMarkup,currencyPair} from '../plugins/eagle-eye/ui/assetIdentity.js';
+import {newsMarketRecords,newsMarketMarkup} from '../src/organism/newsMarketData.js';
+for(const symbol of ['EURUSD=X','EUR/USD','eur-usd','EUR_USD'])assert.deepEqual(currencyPair(symbol),['EUR','USD']);
+assert.deepEqual(currencyPair('USDJPY=X'),['USD','JPY']);assert.equal(currencyPair('APPLE'),null);
+assert.match(assetIconMarkup('NKE'),/asset-logos\/NKE.ico/);assert.match(assetIconMarkup('GBPUSD=X'),/Divisas GBP \/ USD/);
+assert(!assetIdentityMarkup('<img src=x onerror=alert(1)>').includes('<img src=x'));
+const market={assets:{eurusd:{price:1.1,change:-.2,provider:'FIXTURE_ONLY'},aapl:{price:210,change:0}}};
+const event={assets:['EURUSD','AAPL','AAPL','UNKNOWN'],source:'FIXTURE_NEWS'};
+const rows=newsMarketRecords(event,market,[]);assert.equal(rows.length,2);assert.equal(rows[0].price,1.1);
+const html=newsMarketMarkup(event,market,[]);assert.match(html,/Divisas EUR \/ USD/);assert.match(html,/Logotipo de AAPL/);
+assert.match(newsMarketMarkup({assets:['UNKNOWN']},market,[]),/No hay cotizaciones/);
+assert.match(newsMarketMarkup({assets:['AAPL'],marketData:{category:'EQUITY'}},market,[]),/Sin dato/);
+assert(!newsMarketMarkup({assets:['AAPL'],marketData:{category:'EQUITY'}},market,[]).includes('0.000%'));
+console.log('PASS FX aliases, official icons, HTML safety, shared news market records, deduplication and missing quotes without fabricated zeros');

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {MarketOrganism} from '../src/organism/marketOrganism.js';
+import {FinanceOutbox} from '../src/organism/financeOutbox.js';
+const organism=new MarketOrganism({population:16});
+organism.setPaperTradingEnabled(false);
+const snapshot=organism.step({assets:{spy:{price:100,quoteTimestamp:Date.now(),marketState:'REGULAR'}},risk:.1,volatility:.1});
+for(const key of ['dataAndFeaturesMs','signalsAndProposalsMs','allocationAndPositionsMs','synchronousCycleMs'])assert(Number.isFinite(snapshot.telemetry.pipeline[key])&&snapshot.telemetry.pipeline[key]>=0);
+assert.equal(snapshot.telemetry.pipeline.financeCommitMs,null,'no acknowledgement must not invent commit latency');
+assert.equal(snapshot.telemetry.pipeline.actionsInCycle,0);
+assert.equal(organism.lab.cash,100);
+const outbox=new FinanceOutbox({send:async()=>({ok:true,json:async()=>({stored:true,state:{account:'PAPER',cash:100}})})});
+await outbox.enqueue({event_key:'IN_MEMORY_TELEMETRY_FIXTURE'});
+assert(Number.isFinite(outbox.lastCommitLatencyMs)&&outbox.lastCommitLatencyMs>=0);
+assert.equal(outbox.queue.length,0);
+console.log('PASS readonly pipeline stages, no invented acknowledgement, no real orders and unchanged paused cash');

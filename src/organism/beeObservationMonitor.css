@@ -1,0 +1,12 @@
+.bee-observation-monitor{margin:12px 0;padding:16px;border:1px solid #2387a8;border-radius:12px;background:#030a10;color:#e4f6ff;font-size:16px;box-shadow:0 0 15px #00cfff18}
+.bee-observation-monitor header,.bee-observation-controls{display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between}
+.bee-observation-monitor h2{font-size:19px;color:#70e7ff;margin:0}
+.bee-observation-monitor p{line-height:1.5}.bee-observation-monitor small{color:#b3cad8}
+.bee-observation-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.bee-observation-counts>button,.bee-observation-counts>div{padding:12px;background:#08131f;border:1px solid #657e96;border-radius:8px;color:#dcecff;text-align:left;display:flex;flex-direction:column;gap:5px}
+.bee-observation-counts strong{font-size:30px}.bee-observation-counts>.bee-observation-explore{border-color:#00d9ff;box-shadow:inset 0 0 12px #00d9ff15;color:#71eeff}
+.bee-observation-controls button,.bee-observation-controls select{padding:8px;background:#071624;color:#e4f6ff;border:1px solid #32728b;border-radius:6px;font-size:15px}
+.bee-observation-list{max-height:260px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:12px}
+.bee-observation-list>button{display:flex;flex-direction:column;gap:5px;text-align:left;background:#06111b;border:1px solid #23576d;color:#d7f6ff;border-radius:6px;padding:10px;font-size:15px}
+.bee-observation-monitor button{cursor:pointer}.bee-observation-monitor button:focus-visible{outline:2px solid #69ffff;outline-offset:3px}.bee-observation-monitor button:disabled{opacity:.5;cursor:default}
+@media(max-width:620px){.bee-observation-counts{grid-template-columns:1fr}}

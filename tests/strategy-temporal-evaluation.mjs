@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {walkForwardEvaluate} from '../src/organism/strategyTemporalEvaluation.js';
+const now=Date.now(),rows=Array.from({length:14},(_,i)=>({time:now-300000*(14-i),open:100,high:101,low:99,close:100,volume:1}));
+let calls=[];
+const input={packet:{provider:'YAHOO_FINANCE',asset:'SPY',interval:'5m',candles:rows},trainBars:4,testBars:4,initialCash:100,notional:10,costs:{feeBps:5,spreadBps:2,slippageBps:1},signal:({packet,now,hasPosition})=>{calls.push(packet.candles.at(-1).time);assert(packet.candles.every(r=>r.time+300000<=now));return {ready:true,intent:hasPosition?'EXIT_PROPOSAL':'ENTRY_PROPOSAL'};}};
+const result=walkForwardEvaluate(input);assert.equal(result.totalFolds,2);assert.equal(result.negativeFolds,2);assert.equal(result.unusedTrailingBars,2);assert.equal(result.parametersOptimized,false);assert.equal(result.robustnessValidated,false);
+assert(result.folds.every(f=>f.trainingEnd<f.testStart));assert(result.folds[0].testEnd<result.folds[1].testStart);
+assert(result.folds.every(f=>f.result.events.every(e=>e.signalTime>=f.testStart&&e.time>f.testStart)));
+assert(result.folds.every(f=>f.netPnl<0&&f.totalCosts>0&&f.maxDrawdown>0));
+const changed=structuredClone(input.packet);changed.candles[10].high=1100;changed.candles[10].open=1000;changed.candles[10].close=1000;
+const other=walkForwardEvaluate({...input,packet:changed});assert.deepEqual(result.folds[0].result.events,other.folds[0].result.events,'later windows cannot affect earlier trades');
+assert.equal(walkForwardEvaluate({...input,trainBars:12,testBars:4}).ready,false);
+assert.equal(walkForwardEvaluate({...input,costs:null}).ready,false);
+console.log('PASS held-out chronological windows, no training fills, negative outcomes and costs retained, independent folds, future-window isolation, explicit parameters');

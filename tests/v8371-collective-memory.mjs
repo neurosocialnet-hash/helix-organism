@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {BeePolicy} from '../src/organism/beePolicy.js';
+const hive=new BeePolicy();
+const result={id:1,executionId:'COLLECTIVE-TEST',beeOrderId:'COLLECTIVE-TEST',asset:'BTC',action:'BUY',quantity:.1,reward:.01,marketReward:.011,priceReturn:.1,status:'EVALUATED',financeRecorded:true,beeIds:['BEE-001','BEE-002'],opposingBeeIds:['BEE-003'],abstainingBeeIds:['BEE-004'],strategyId:'TEST'};
+hive.evaluatePending({lab:{evaluatedAction:result}});
+assert.equal(hive.learningCycles,1);assert.equal(hive.collectiveMemory.length,1);
+assert.equal(hive.collectiveMemory[0].recipients,2);
+assert.equal(hive.bees.filter(b=>b.directLearningCycles>0).length,2);
+assert.equal(hive.bees[2].memory.at(-1).role,'OPPOSE');assert.equal(hive.bees[3].memory.at(-1).role,'ABSTAIN');assert.equal(hive.bees[999].learningCycles,0);
+const restored=new BeePolicy();assert(restored.restore(hive.snapshot()));assert.equal(restored.bees[999].learningCycles,0);assert.equal(restored.learningCycles,1);
+console.log('PASS collective memory with participant-only rewards and differentiated feedback');

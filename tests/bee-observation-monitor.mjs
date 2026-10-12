@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {BeeObservationMonitor} from '../src/organism/beeObservationMonitor.js';
+const monitor=new BeeObservationMonitor();
+const bees=[{id:'a',active:true,sessionMode:'OPERATING',rctBehavior:{state:'OBSERVE'},lastProposal:{reason:'BEE_NOT_OPERATING',asset:'BTC'}},{id:'b',active:true,sessionMode:'OPERATING',rctBehavior:{state:'EXPLORE'},lastProposal:{reason:'TECHNICAL_NOT_CONFIRMED'}},{id:'c',active:false,sessionMode:'OPERATING',rctBehavior:{state:'EXPLORE'}},{id:'d',sessionMode:'LEARNING',rctBehavior:{state:'WAIT'}},{id:'e'}];
+let result=monitor.sample(bees,1000);
+assert.deepEqual(result.counts,{OBSERVE:1,EXPLORE:2,WAIT:1,OTHER:0,UNKNOWN:1});
+assert.deepEqual(result.operating,{OBSERVE:1,EXPLORE:1,WAIT:0});
+assert.equal(result.total,Object.values(result.counts).reduce((a,b)=>a+b,0));
+bees[1].lastProposal.reason='TECHNICAL_WARMUP';
+result=monitor.sample(bees,6000);assert.equal(result.rows.find(row=>row.id==='b').elapsedMs,5000);
+assert.equal(result.rows.find(row=>row.id==='b').reason,'TECHNICAL_WARMUP');
+bees[1].rctBehavior.state='APPROACH';monitor.sample(bees,7000);
+bees[1].rctBehavior.state='EXPLORE';result=monitor.sample(bees,9000);
+assert.equal(result.rows.find(row=>row.id==='b').elapsedMs,0);
+monitor.sample([],10000);assert.equal(monitor.entries.size,0);
+assert.equal(bees[0].lastProposal.reason,'BEE_NOT_OPERATING');
+console.log('Bee observation monitor: PASS');

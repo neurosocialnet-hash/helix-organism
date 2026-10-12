@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"><title>HELIX plugin UI validation</title></head><body><div id="testRoot"></div><pre id="result">RUNNING</pre><script type="module">
+import '../src/style.css';import {mountControlDeck} from '../src/controlDeck.js';import {installImmersiveUI} from '../src/immersiveUI.js';import {mountEconomyInterpretation} from '../src/organism/economyInterpretation.js';
+import {BeePolicy} from '../src/organism/beePolicy.js';import {GameDevsBridge} from '../src/organism/gameDevsBridge.js';import {mountGameDevsPanel} from '../src/organism/gameDevsPanel.js';import {mountEconomyPanel} from '../src/organism/economyPanel.js';import {OrganismDashboard} from '../src/organism/organismUI.js';
+const assert=(ok,message)=>{if(!ok)throw Error(message);};const wait=async(fn)=>{for(let i=0;i<100;i++){if(await fn())return;await new Promise(r=>setTimeout(r,100));}throw Error('UI wait timeout');};
+try{
+
+ const organism={bee:new BeePolicy({population:7})};organism.gameDevs=new GameDevsBridge(organism.bee,{base:'http://127.0.0.1:3003'});
+ const views={gamedevs:document.createElement('section'),economy:document.createElement('section')};views.gamedevs.className='bio-gamedevs';document.querySelector('#testRoot').append(views.gamedevs,views.economy);
+ const controller={views,gameDevsPanel:mountGameDevsPanel(views.gamedevs,organism.gameDevs),economyPanel:mountEconomyPanel(views.economy,organism,{base:'http://127.0.0.1:3003'})};
+ await wait(()=>controller.gameDevsPanel.element.querySelector('[data-k="status"]').textContent.includes('learningCycles')&&controller.economyPanel.bridge.state);
+ const gameNode=controller.gameDevsPanel.element,economyNode=controller.economyPanel.element;
+ const g=OrganismDashboard.prototype.openPluginFloating.call(controller,'gamedevs');const e=OrganismDashboard.prototype.openPluginFloating.call(controller,'economy');assert(g.contains(gameNode)&&e.contains(economyNode),'Panels not connected to floating windows');
+ assert(!getComputedStyle(gameNode.querySelector('button')).fontFamily.includes('Helix WallE'),'Original font not restored');assert(!getComputedStyle(e.querySelector('.rct-titlebar')).fontFamily.includes('Helix WallE'),'Floating font not restored');assert(gameNode.querySelectorAll('[data-connection]').length===4,'Missing plugin lights');
+ gameNode.querySelector('[data-k="enabled"]').checked=true;gameNode.querySelector('[data-k="save"]').click();await wait(()=>organism.gameDevs.state?.config.gameDevsEnabled);
+ economyNode.querySelector('[data-economy-toggle]').click();await wait(()=>controller.economyPanel.bridge.state.config.enabled);economyNode.querySelector('[data-economy-collect]').click();await wait(()=>controller.economyPanel.bridge.state.counts.observations===1);assert(organism.economyContext.source==='economy','Economy bridge disconnected');
+ e.querySelector('[data-close]').click();assert(views.economy.contains(economyNode),'Close did not dock the same panel');const reopened=OrganismDashboard.prototype.openPluginFloating.call(controller,'economy');assert(reopened===e&&e.contains(economyNode),'Reopen duplicated the plugin');
+ g.querySelector('[data-min]').click();assert(g.classList.contains('minimized'),'Minimize failed');g.querySelector('[data-min]').click();
+ const interpretation=mountEconomyInterpretation(views.economy,controller.economyPanel.bridge);assert(interpretation.textContent.includes('SIN EVIDENCIA CALIBRADA'),'Missing truthful ECONOMY interpretation');
+ const immersive=installImmersiveUI({idleMs:150,requestOnInteraction:false});await new Promise(r=>setTimeout(r,250));assert(document.documentElement.classList.contains('helix-menus-idle'),'Menus did not hide');document.dispatchEvent(new Event('pointermove'));assert(!document.documentElement.classList.contains('helix-menus-idle'),'Menus did not return');immersive.destroy();
+ const deck=mountControlDeck(()=>{},{});assert(deck.querySelector('.grid-plugin-nav .grid-folders'),'Folders not in numbered panel');assert(deck.querySelector('.grid-plugin-nav .grid-cal').hidden,'Number panel not replaced');assert(deck.querySelectorAll('[data-system-indicator]').length===19,'Incomplete status lights');
+ document.querySelector('#result').textContent=JSON.stringify({passed:true,font:'Original restored',lights:true,immersiveMenus:true,foldersInNumberPanel:true,economyInterpretation:true,floatingConnected:true,samePanels:true,independentSwitches:true,economyBridge:true});document.body.dataset.test='PASS';
+}catch(error){document.querySelector('#result').textContent=error.stack;document.body.dataset.test='FAIL';}
+</script></body></html>

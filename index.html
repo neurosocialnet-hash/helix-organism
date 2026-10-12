@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DNA MARKET HELIX V8.43 · HELIXMEMO / RCT FINANCE</title>
+    <meta name="dna-build" content="8.43.0-helixmemo-rct-finance" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+window.__DNA_BOOT_ERRORS=[]; window.__DNA_BOOT_STAGE="HTML_READY";
+window.addEventListener("error",e=>window.__DNA_BOOT_ERRORS.push(String(e.message||e.error||"runtime error")));
+window.addEventListener("unhandledrejection",e=>window.__DNA_BOOT_ERRORS.push(String(e.reason||"unhandled promise rejection")));
+</script>
+<script type="module">
+const fail=(err)=>{
+  if(document.querySelector('#dnaBootGuard')) return;
+  const d=document.createElement("div"); d.id="dnaBootGuard";
+  d.style.cssText="position:fixed;left:16px;right:16px;bottom:16px;z-index:999999;padding:12px;background:#061a36;color:#fff;border:1px solid #ff315f;font:13px Helvetica,Arial,sans-serif";
+  d.textContent=`V8.43 RECOVERY GUARD · ${window.__DNA_BOOT_STAGE||"UNKNOWN"} · ${String(err?.message||err||window.__DNA_BOOT_ERRORS.join(" | ")||"UI initialization stopped")}`;
+  document.body.appendChild(d);
+};
+window.__DNA_BUILD="8.43.0-helixmemo-rct-finance";
+const bootWatchdog=setTimeout(()=>{
+  if(window.__DNA_BOOT_STAGE!=="ULTIMATE_READY") fail(window.__DNA_BOOT_ERRORS.join(" | ")||"initialization incomplete");
+},7000);
+try {
+  // One-time operator-requested paper reset. Preserve settings and learned memory.
+  const paperReset = '20261009T181116Z-all-paper-accounts-reset-100';
+  window.__HELIX_PAPER_SESSION = paperReset;
+  if (localStorage.getItem('helix.paper.reset.applied') !== paperReset) {
+    const queue = JSON.parse(localStorage.getItem('helix.finance.outbox.v1') || '[]');
+    if (!Array.isArray(queue)) throw new Error('Invalid finance outbox during reset');
+    localStorage.setItem('helix.finance.outbox.v1', JSON.stringify(queue.filter(item => item.paper_or_live === 'LIVE')));
+    localStorage.setItem('helix.paper.reset.applied', paperReset);
+  }
+  await import("/src/main.js");
+  if(window.__DNA_BOOT_STAGE==="ULTIMATE_READY") {
+    clearTimeout(bootWatchdog);
+    document.querySelector('#dnaBootGuard')?.remove();
+  }
+} catch(err) { console.error("V8.43 BOOT",err); fail(err); }
+</script>
+  </body>
+</html>

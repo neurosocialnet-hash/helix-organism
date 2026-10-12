@@ -1,0 +1,23 @@
+{
+  "repo": "hummingbot/hummingbot",
+  "commit": "9af100d6822da7d2d0291a906c730ef172284ee2",
+  "license": "Apache-2.0",
+  "retrievedAt": "2026-10-09T18:29:48.362261+00:00",
+  "sources": [
+    {
+      "path": "controllers/directional_trading/supertrend_v1.py",
+      "url": "https://raw.githubusercontent.com/hummingbot/hummingbot/9af100d6822da7d2d0291a906c730ef172284ee2/controllers/directional_trading/supertrend_v1.py",
+      "sha256": "f066780ac6c85b92fa35edd87ab61932c8e5858941b50cda308157d151b3b113"
+    },
+    {
+      "path": "controllers/directional_trading/macd_bb_v1.py",
+      "url": "https://raw.githubusercontent.com/hummingbot/hummingbot/9af100d6822da7d2d0291a906c730ef172284ee2/controllers/directional_trading/macd_bb_v1.py",
+      "sha256": "ac95a58817cc2c84e16d38ff33e0404e501cd254aae54192cc3f1ba50890f7af"
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/hummingbot/hummingbot/9af100d6822da7d2d0291a906c730ef172284ee2/LICENSE",
+      "sha256": "f0dd03c14db3dfbce03c166645f88fda96599ad1a5d217fddb49134de8c72a29"
+    }
+  ]
+}

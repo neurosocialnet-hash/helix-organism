@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {resolveSuperInstanceDirective} from '../src/organism/superInstanceDirective.js';
+import {reactableGraph,REACTABLE_MODULES} from '../src/organism/reactableTopology.js';
+const now=1000000;
+const sample={executionMode:'PAPER',confidenceCalibration:{source:'C_CONSOLIDATED_MEMORY',checkedAt:now,status:'CALIBRATED',samples:30,liveReadiness:{ready:true}},devsResearch:{available:true,snapshotId:'RESEARCH'},lab:{collectiveDecision:{directives:[{asset:'BTC',decision:'WAIT',reasons:['NO_QUOTE']}]}},homeostasis:{routing:'EXTERNAL_STRUCTURAL_REFERENCE',externalBrain:{connected:true,access:'READ_ONLY'}}};
+const original=JSON.stringify(sample),d=resolveSuperInstanceDirective(sample,now);
+assert.equal(d.name,'RCT_OPEN_PARK_V2');assert.equal(d.collectiveVeto,false);assert.equal(d.thresholdOwner,'SUPERMEMORY');assert.equal(d.live.memoryReady,true);assert.equal(d.live.brokerAuthorizationGranted,false);assert.equal(d.canPlaceOrders,false);assert.equal(d.devs.access,'READ_ONLY');assert.equal(d.blockers[0].reasons[0],'NO_QUOTE');assert.equal(JSON.stringify(sample),original);
+for(const patch of [{checkedAt:now+1},{checkedAt:now-900001},{samples:29},{source:'SIMULATION'},{status:'INSUFFICIENT_EVIDENCE'},{liveReadiness:{ready:false}}])assert.equal(resolveSuperInstanceDirective({...sample,confidenceCalibration:{...sample.confidenceCalibration,...patch}},now).live.memoryReady,false);
+const status=Object.fromEntries(['gamedevs','economy','sevenbee','eagleeye'].map(id=>[id,{state:'on',checkedAt:now,requestLatencyMs:42}]));
+const graph=reactableGraph({...sample,tick:2,brain:{OL:.1,AL:.3,AMMC:.2,DN:.4},environment:{risk:0,volatility:0},market:{assets:{BTC:{price:100}},quoteTime:'Q1'},feeds:{processed:1},economy:{enabled:true},bee:{learningTrace:[{memorySaved:true}]}},status,null,now);
+assert.equal(REACTABLE_MODULES.filter(m=>m.plugin).length,4);assert.equal(graph.nodes.find(n=>n.id==='brain').payload.DN,.4);assert.equal(graph.nodes.find(n=>n.id==='sensory').payload.AL,.3);assert.ok(Math.abs(graph.nodes.find(n=>n.id==='sensory').value-.2)<1e-10);assert.equal(graph.environmentPressure,0);assert.equal(graph.animationIsLatencyMeasurement,false);assert.equal(graph.nodes.find(n=>n.id==='economy').requestLatencyMs,42);assert.ok(graph.links.some(e=>e.from==='brain'&&e.to==='body'&&e.type==='control'));assert.ok(graph.links.some(e=>e.from==='memory'&&e.to==='brain'&&e.active));assert.equal(graph.links.find(e=>e.from==='eagleeye').active,false);
+const empty=reactableGraph({},status,null,now);assert.equal(empty.nodes.find(n=>n.id==='sensory').value,null);assert.ok(empty.links.every(e=>!e.active));
+assert.equal(reactableGraph(sample,{gamedevs:{state:'on',checkedAt:now-90001}},null,now).nodes.find(n=>n.id==='gamedevs').state,'connecting');
+console.log('PASS shared directive, conditional LIVE memory, read-only Devs, real typed graph, four plugins, measured latency, missing Sensory data');
+
+const fusion=reactableGraph({...sample,vfbFusion:{connected:true,at:'READ-1'}},status,null,now);assert.equal(fusion.links.find(e=>e.from==='sevenbee').active,true);assert.equal(graph.links.find(e=>e.from==='sevenbee').active,false);
+const backingGraph=reactableGraph({...sample,confidenceCalibration:{...sample.confidenceCalibration,experimentBacking:{available:true,checkedAt:now,resources:[{asset:'BTC'}]}}},status,null,now);assert.equal(backingGraph.links.find(e=>e.from==='eagleeye').active,true);assert.equal(empty.nodes.find(n=>n.id==='action').value,null);

@@ -1,0 +1,22 @@
+export const PROCESS_RULES = {
+  "OL": "clamp(0.35 * Math.abs(breadth) + 0.25 * volume + 0.2 * volatility + 0.2 * senses.vision)",
+  "AL": "clamp(0.35 * feed.divergence + 0.25 * feed.shock + 0.2 * Math.abs(feed.consensus - 0.5) * 2 + 0.2 * (feed.pathways?.AL || 0))",
+  "AMMC": "clamp(0.6 * volatility + 0.4 * feed.shock)",
+  "MB": "clamp(0.45 * this.state.plasticity + 0.3 * correlation + 0.25 * (1 - feed.divergence))",
+  "LH": "clamp(0.35 * risk + 0.25 * volatility + 0.2 * feed.shock + 0.2 * (feed.urgency || 0))",
+  "AN": "clamp(0.5 * trend + 0.3 * volume + 0.2 * Math.abs(breadth))",
+  "CCP": "clamp(0.45 * flow + 0.3 * sentiment + 0.25 * (1 - volatility))",
+  "CRE": "clamp(0.4 * correlation + 0.25 * ((breadth + 1) / 2) + 0.15 * volume + 0.2 * feed.divergence)",
+  "IB": "clamp((this.brain.AN + this.brain.CCP + this.brain.CRE) / 3)",
+  "INP": "clamp(0.35 * this.brain.AN + 0.35 * this.brain.CCP + 0.3 * this.brain.CRE)",
+  "SMP": "clamp(0.4 * flow + 0.3 * trend + 0.3 * (1 - risk))",
+  "SLP": "clamp(0.45 * correlation + 0.35 * feed.divergence + 0.2 * sentiment)",
+  "PB": "clamp(0.55 * trend + 0.45 * ((breadth + 1) / 2))",
+  "EB": "clamp(0.6 * trend + 0.4 * correlation)",
+  "FB": "clamp(0.45 * risk + 0.3 * volatility + 0.25 * this.state.sleepPressure)",
+  "CX": "clamp(0.25 * this.brain.PB + 0.25 * this.brain.EB + 0.25 * this.brain.FB + 0.25 * this.brain.INP)",
+  "NO": "clamp(this.brain.CX * (1 - risk))",
+  "SEZ": "clamp(this.state.hunger * this.brain.INP * (1 - this.state.stress))",
+  "DN": "clamp(this.brain.CX * this.brain.SEZ * this.state.health)",
+  "ANEU": "clamp(0.5 * this.state.health + 0.5 * this.state.reserves)"
+};

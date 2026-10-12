@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {GameDevsBridge} from '../src/organism/gameDevsBridge.js';
+const state={config:{gameDevsEnabled:true,engine:'RCT',rctEnabled:true,beeIds:[]},projects:[]};
+let calls=0,release;
+const bridge=new GameDevsBridge({bees:[],proposals:[]},{fetchImpl:()=>{calls++;return new Promise(resolve=>{release=resolve})}});
+const first=bridge.refresh(),second=bridge.refresh();
+assert.equal(first,second);assert.equal(calls,1);
+release({ok:true,json:async()=>state});await first;
+assert.equal(bridge.refreshPending,null);assert.equal(bridge.state,state);
+bridge.fetch=async()=>{throw Error('Temporary unavailable')};
+await assert.rejects(bridge.refresh(),/Temporary/);
+assert.equal(bridge.state,state);assert.equal(bridge.refreshPending,null);
+bridge.fetch=async()=>({ok:true,json:async()=>state});
+await bridge.refresh();assert.equal(bridge.error,null);
+console.log('PASS shared Devs refresh, preserved last projects on failure and subsequent recovery');

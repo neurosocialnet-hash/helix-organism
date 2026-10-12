@@ -1,0 +1,10 @@
+{
+  "id": "aerospace-game-dev",
+  "version": "1.0.0-helix-adapter.1",
+  "defaultEnabled": false,
+  "memorySource": "AEROSPACE TOTAL MEMORY / SUPERMEMORY",
+  "aiEngine": "PROVIDED_BY_SUPERMEMORY",
+  "execution": "HOST_SUPERINSTANCE_AUTHORIZATION_ONLY",
+  "directTrading": false,
+  "purpose": "Consume fused AI memory for simulation, diagnosis, planning and system-development tasks."
+}

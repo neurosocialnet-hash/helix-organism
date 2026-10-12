@@ -1,0 +1,31 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"><title>BTC research UI validation</title></head><body><nav><button data-tab="superinstance">SUPERINSTANCE</button></nav><pre id="result">RUNNING</pre><script type="module">
+import '../src/organism/strategyLab.css';
+import {mountStrategyLab} from '../src/organism/strategyLab.js';
+import {mountStrategyLab as mountBaseline} from './btcResearchBaseline.mjs';
+import {mountBtcResearchPanel} from '../src/organism/btcResearchPanel.js';
+import {BeePolicy} from '../src/organism/beePolicy.js';
+const assert=(ok,message)=>{if(!ok)throw Error(message);};
+try{
+ const organism={bee:new BeePolicy({population:7}),snapshot:()=>({})};
+ let lab;
+ if(new URLSearchParams(location.search).has('before')){
+  lab=mountBaseline(organism);
+ }else lab=mountStrategyLab(organism);
+ lab.button.click();await new Promise(r=>setTimeout(r,1000));
+ assert(lab.dialog.open,'Dialog did not open');assert(lab.dialog.querySelectorAll('.strategy-lab-project').length===3,'Legacy projects changed');assert(lab.dialog.querySelectorAll('[data-bee] option').length===7,'Bee assignment selector changed');
+ const metrics={mode:location.search?'BEFORE':'AFTER',nodes:lab.dialog.querySelectorAll('*').length,viewport:innerWidth,overflow:lab.dialog.scrollWidth>lab.dialog.clientWidth+2};
+ if(!location.search){
+  const report=await (await fetch('/research/btc-report.json')).json();
+  assert(lab.dialog.querySelectorAll('.btc-research-card').length===3,'Research cards missing');assert(lab.dialog.querySelectorAll('.btc-research-card svg').length===3,'Equity curves missing');
+  const fixture=document.createElement('div');document.body.append(fixture);const panel=mountBtcResearchPanel(fixture);
+  let mutations=0;const observer=new MutationObserver(records=>mutations+=records.filter(r=>r.type==='childList').length);observer.observe(panel.element.querySelector('[data-btc-report]'),{childList:true});
+  const begin=performance.now();for(let i=0;i<100;i++)panel.render(report);await Promise.resolve();
+  metrics.identicalReports={calls:100,domCommits:panel.stats.commits,mutations,milliseconds:performance.now()-begin};assert(panel.stats.commits===1,'Unchanged report repaints');
+  const changed=structuredClone(report);changed.results[0].netUsd-=1;panel.render(changed);assert(panel.stats.commits===2,'Changed result not rendered');
+  panel.render({...report,limitations:['<img src=x onerror=alert(1)>']});assert(!panel.element.querySelector('img'),'Unsafe report content rendered as HTML');
+  panel.destroy();observer.disconnect();fixture.remove();
+  lab.dialog.querySelector('.btc-research-panel').scrollIntoView({block:'start'});
+ }
+ assert(!metrics.overflow,'Horizontal overflow');document.querySelector('#result').textContent=JSON.stringify(metrics);document.body.dataset.test='PASS';
+}catch(error){document.querySelector('#result').textContent=error.stack;document.body.dataset.test='FAIL';}
+</script></body></html>

@@ -1,0 +1,21 @@
+{
+  "name": "HELIX-ECONOMY",
+  "version": "2.0.0",
+  "title": "Independent Global Market",
+  "mode": "standalone-plugin",
+  "purpose": "Global economy/market observation layer for DNA Market Helix",
+  "entry": "src/economy-core.js",
+  "runtime": "runtime/collect-global-real.ps1",
+  "bridge": [
+    "bridge/economy-bridge.js",
+    "bridge/v8-economy-adapter.js",
+    "bridge/v8-orbital-mount.js"
+  ],
+  "visual": [
+    "visual/orbital-renderer.js",
+    "visual/orbital-renderer.css"
+  ],
+  "outputs": ["GLOBAL", "TEMPERATURE", "ECONOMY_DATA"],
+  "data_policy": "public/no-credential sources where available",
+  "integration_policy": "independent; PowerShell connects it later; do not overwrite HELIX core"
+}

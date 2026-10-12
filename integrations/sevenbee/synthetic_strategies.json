@@ -1,0 +1,346 @@
+{
+  "source": "C:\\Users\\NETBOX\\Desktop\\memoria divina\\sevenbee_memory.sqlite",
+  "strategies": [
+    {
+      "id": "SYN_BTC_RSI2_TREND",
+      "name": "SYNTHETIC BTC RSI2 TREND REVERSION",
+      "version": "1.0.0",
+      "family": "SYNTHETIC_MEAN_REVERSION",
+      "fast": true,
+      "roles": [
+        "SCOUT",
+        "ANALYST"
+      ],
+      "scenarios": [
+        "REVERSAL",
+        "TREND"
+      ],
+      "assets": [
+        "BTC"
+      ],
+      "indicators": [
+        {
+          "type": "RSI",
+          "period": 2
+        },
+        {
+          "type": "SMA",
+          "period": 5
+        },
+        {
+          "type": "SMA",
+          "period": 200
+        }
+      ],
+      "entry": "LONG WHEN PRICE > SMA200 AND RSI2 <= 10; SHORT CANDIDATE WHEN PRICE < SMA200 AND RSI2 >= 90",
+      "exit": "LONG EXIT WHEN PRICE > SMA5; SHORT EXIT WHEN PRICE < SMA5; ALWAYS APPLY 7BEE INFORMATION/RISK GATE",
+      "risk": {
+        "maxPositionPct": 0.02,
+        "maxDrawdownPct": 0.035
+      },
+      "validation": "SYNTHETIC_CONSOLIDATED_PAPER_REQUIRED",
+      "source": {
+        "project": "jesse-ai/example-strategies",
+        "path": "RSI2/__init__.py",
+        "license": "REPOSITORY_LICENSE"
+      },
+      "beeAssignment": [
+        "BEE-01"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "SYN_BTC_RSI_CROSS",
+      "name": "SYNTHETIC BTC RSI CROSS",
+      "version": "1.0.0",
+      "family": "SYNTHETIC_MOMENTUM",
+      "fast": true,
+      "roles": [
+        "SCOUT",
+        "HARVESTER"
+      ],
+      "scenarios": [
+        "REVERSAL",
+        "TREND"
+      ],
+      "assets": [
+        "BTC"
+      ],
+      "indicators": [
+        {
+          "type": "RSI",
+          "period": 5
+        }
+      ],
+      "entry": "LONG WHEN RSI CROSSES ABOVE 35 AND 7BEE INFORMATION/RISK GATE AUTHORIZES",
+      "exit": "EXIT WHEN RSI CROSSES BELOW 75 OR EMERGENCY RSI < 10",
+      "risk": {
+        "maxPositionPct": 0.02,
+        "maxDrawdownPct": 0.05,
+        "stopLossPct": 0.05,
+        "takeProfitPct": 0.1
+      },
+      "validation": "SYNTHETIC_CONSOLIDATED_PAPER_REQUIRED",
+      "source": {
+        "project": "jesse-ai/example-strategies",
+        "path": "TradingView_RSI/__init__.py",
+        "license": "REPOSITORY_LICENSE"
+      },
+      "beeAssignment": [
+        "BEE-02"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "SYN_BTC_MACD_EMA",
+      "name": "SYNTHETIC BTC MACD EMA TREND",
+      "version": "1.0.0",
+      "family": "SYNTHETIC_TREND",
+      "fast": false,
+      "roles": [
+        "ANALYST",
+        "WARRIOR"
+      ],
+      "scenarios": [
+        "TREND"
+      ],
+      "assets": [
+        "BTC"
+      ],
+      "indicators": [
+        {
+          "type": "MACD",
+          "fast": 12,
+          "slow": 26,
+          "signal": 9
+        },
+        {
+          "type": "EMA",
+          "period": 100
+        }
+      ],
+      "entry": "LONG WHEN PRICE > EMA100 AND MACD > SIGNAL; REQUIRE 7BEE INFORMATION/RISK GATE",
+      "exit": "EXIT WHEN MACD < SIGNAL AND PRICE < EMA100",
+      "risk": {
+        "maxPositionPct": 0.02,
+        "maxDrawdownPct": 0.04
+      },
+      "validation": "SYNTHETIC_CONSOLIDATED_PAPER_REQUIRED",
+      "source": {
+        "project": "jesse-ai/example-strategies",
+        "path": "MACD_EMA/__init__.py",
+        "license": "REPOSITORY_LICENSE"
+      },
+      "beeAssignment": [
+        "BEE-03"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "SYN_BTC_DONCHIAN_200",
+      "name": "SYNTHETIC BTC DONCHIAN + TREND FILTER",
+      "version": "1.0.0",
+      "family": "SYNTHETIC_BREAKOUT",
+      "fast": false,
+      "roles": [
+        "SCOUT",
+        "WARRIOR"
+      ],
+      "scenarios": [
+        "TREND"
+      ],
+      "assets": [
+        "BTC"
+      ],
+      "indicators": [
+        {
+          "type": "DONCHIAN",
+          "period": 20
+        },
+        {
+          "type": "SMA",
+          "period": 200
+        }
+      ],
+      "entry": "LONG WHEN CLOSE > PREVIOUS DONCHIAN UPPER BAND AND CLOSE > SMA200",
+      "exit": "EXIT WHEN CLOSE < PREVIOUS DONCHIAN LOWER BAND; APPLY 7BEE RISK EXIT",
+      "risk": {
+        "maxPositionPct": 0.02,
+        "maxDrawdownPct": 0.04
+      },
+      "validation": "SYNTHETIC_CONSOLIDATED_PAPER_REQUIRED",
+      "source": {
+        "project": "jesse-ai/example-strategies",
+        "path": "Donchian/__init__.py",
+        "license": "REPOSITORY_LICENSE"
+      },
+      "beeAssignment": [
+        "BEE-04"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "SYN_BTC_TURTLE",
+      "name": "SYNTHETIC BTC TURTLE ATR",
+      "version": "1.0.0",
+      "family": "SYNTHETIC_TREND_BREAKOUT",
+      "fast": false,
+      "roles": [
+        "WARRIOR",
+        "ANALYST"
+      ],
+      "scenarios": [
+        "TREND",
+        "BREAKOUT"
+      ],
+      "assets": [
+        "BTC"
+      ],
+      "indicators": [
+        {
+          "type": "DONCHIAN",
+          "period": 20
+        },
+        {
+          "type": "DONCHIAN_EXIT",
+          "period": 10
+        },
+        {
+          "type": "ATR",
+          "period": 20
+        }
+      ],
+      "entry": "BREAKOUT OF 20-PERIOD DONCHIAN; POSITION UNIT SIZED FROM 1% ACCOUNT RISK / ATR",
+      "exit": "10-PERIOD OPPOSITE DONCHIAN EXIT OR 2*ATR STOP; PYRAMID ONLY UNDER 7BEE RISK GATE",
+      "risk": {
+        "unitRiskPct": 0.01,
+        "stopAtr": 2.0,
+        "maxPyramidingLevels": 4,
+        "pyramidingAtr": 0.5,
+        "maxPositionPct": 0.02
+      },
+      "validation": "SYNTHETIC_CONSOLIDATED_PAPER_REQUIRED",
+      "source": {
+        "project": "jesse-ai/example-strategies",
+        "path": "TurtleRules/__init__.py",
+        "license": "REPOSITORY_LICENSE"
+      },
+      "beeAssignment": [
+        "BEE-05"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "SYN_BTC_DUAL_THRUST",
+      "name": "SYNTHETIC BTC DUAL THRUST",
+      "version": "1.0.0",
+      "family": "SYNTHETIC_BREAKOUT",
+      "fast": true,
+      "roles": [
+        "SCOUT",
+        "WARRIOR"
+      ],
+      "scenarios": [
+        "BREAKOUT",
+        "TREND"
+      ],
+      "assets": [
+        "BTC"
+      ],
+      "indicators": [
+        {
+          "type": "ATR",
+          "period": 14
+        },
+        {
+          "type": "RANGE_THRUST",
+          "upLength": 21,
+          "downLength": 21,
+          "upCoeff": 0.71,
+          "downCoeff": 0.67
+        }
+      ],
+      "entry": "LONG ABOVE ANCHOR OPEN + 0.71*RANGE; SHORT CANDIDATE BELOW ANCHOR OPEN - 0.67*RANGE",
+      "exit": "OPPOSITE THRUST SIGNAL OR ATR RISK EXIT",
+      "risk": {
+        "riskPct": 0.02,
+        "stopAtr": 2.0,
+        "maxPositionPct": 0.02
+      },
+      "validation": "SYNTHETIC_CONSOLIDATED_PAPER_REQUIRED",
+      "source": {
+        "project": "jesse-ai/example-strategies",
+        "path": "DUAL_THRUST/__init__.py",
+        "license": "REPOSITORY_LICENSE"
+      },
+      "beeAssignment": [
+        "BEE-06"
+      ],
+      "synthetic": true
+    },
+    {
+      "id": "SYN_BTC_7BEE_ENSEMBLE",
+      "name": "SYNTHETIC BTC 7BEE CONSENSUS",
+      "version": "1.0.0",
+      "family": "SYNTHETIC_ENSEMBLE",
+      "fast": true,
+      "roles": [
+        "SCOUT",
+        "ANALYST",
+        "HARVESTER",
+        "WARRIOR"
+      ],
+      "scenarios": [
+        "REVERSAL",
+        "RANGE",
+        "TREND",
+        "BREAKOUT"
+      ],
+      "assets": [
+        "BTC"
+      ],
+      "indicators": [
+        {
+          "type": "RSI",
+          "period": 14
+        },
+        {
+          "type": "EMA",
+          "period": 8
+        },
+        {
+          "type": "EMA",
+          "period": 21
+        },
+        {
+          "type": "DONCHIAN",
+          "period": 20
+        },
+        {
+          "type": "ATR",
+          "period": 14
+        }
+      ],
+      "entry": "CONSENSUS OF EXISTING 7BEE FAST_RSI_REVERSAL + FAST_EMA_MOMENTUM + FAST_DONCHIAN_BREAKOUT; REQUIRE TEMPORAL EVIDENCE AND INFORMATION/RISK GATE",
+      "exit": "CONSENSUS WEAKENS, MOMENTUM REVERSAL, DONCHIAN FAILURE, RSI NORMALIZATION OR RISK EXIT",
+      "risk": {
+        "maxPositionPct": 0.02,
+        "maxDrawdownPct": 0.035,
+        "stopAtr": 1.1
+      },
+      "validation": "SYNTHETIC_DERIVED_FROM_7BEE_MEMORY_PAPER_REQUIRED",
+      "source": {
+        "project": "7BEE recovered universal_memory + external formula families",
+        "path": "LOCAL_SYNTHESIS",
+        "license": "PROJECT_NATIVE_DERIVATION"
+      },
+      "beeAssignment": [
+        "BEE-07"
+      ],
+      "synthetic": true
+    }
+  ],
+  "synthetic": true,
+  "observations": 0,
+  "trades": 0
+}

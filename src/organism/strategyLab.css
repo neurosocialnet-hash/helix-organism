@@ -1,0 +1,33 @@
+.helix-strategy-lab{color:#cde9ee;background:#06141e;border:1px solid #327988;border-radius:12px;width:min(980px,90vw);max-height:85vh;overflow:auto;font:14px system-ui;padding:22px}
+.helix-strategy-lab::backdrop{background:#000b}
+.helix-strategy-lab header{display:flex;justify-content:space-between;gap:20px;align-items:center}
+.helix-strategy-lab fieldset{border:1px solid #245362;margin:16px 0;padding:12px}
+.helix-strategy-lab label{display:inline-flex;gap:8px;align-items:center;margin:6px;flex-wrap:wrap}
+.helix-strategy-lab button,.helix-strategy-lab select,.helix-strategy-lab textarea{background:#102b38;color:inherit;border:1px solid #367787;border-radius:5px;padding:7px}
+.helix-strategy-lab textarea{width:min(650px,72vw);min-height:86px;display:block;font-family:monospace}
+.helix-strategy-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;font-size:12px}
+.helix-strategy-lab a{color:#7ce1ff}
+.helix-strategy-lab .strategy-lab-project{display:flex;flex-wrap:wrap;align-items:center;gap:15px;border-bottom:1px solid #245362;padding:12px 0}
+.helix-strategy-lab [data-error]{color:#ffd378}
+.btc-research-panel{border-top:1px solid #327988;margin-top:24px;padding-top:16px}
+.btc-research-panel h3,.btc-research-panel h4{margin:0;color:#cde9ee}
+.btc-research-panel>header{flex-wrap:wrap}
+.btc-research-panel p{line-height:1.5;overflow-wrap:anywhere}
+.btc-research-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:16px 0}
+.btc-research-card{background:#081c27;border:1px solid #245362;border-radius:8px;padding:14px;min-width:0}
+.btc-research-card header{align-items:flex-start;gap:8px;flex-wrap:wrap}
+.btc-research-badge{font-size:10px;border:1px solid #327988;border-radius:4px;padding:4px;color:#ffe45c}
+.btc-research-net{display:block;font-size:25px;color:#5dffb0;margin-top:16px;font-variant-numeric:tabular-nums}
+.btc-research-panel .negative{color:#ff5577}
+.btc-research-card dl{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:12px}
+.btc-research-card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.btc-research-card svg{width:100%;height:auto;color:#7ce1ff}
+.btc-chart-baseline{stroke:#718996;stroke-dasharray:4 4;stroke-width:1}
+.btc-chart-line{stroke:currentColor;fill:none;stroke-width:2}
+.btc-research-card svg text{fill:#aac4ce;font-size:11px}
+.btc-research-tools{padding:0;list-style:none;display:grid;gap:8px}
+.btc-research-tools li{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #245362;padding:8px 0}
+.btc-research-tools small{flex-basis:100%;color:#aac4ce}
+.btc-research-panel [data-btc-error]{color:#ffd378}
+.btc-research-panel summary{cursor:pointer;padding:8px 0}
+@media(max-width:600px){.helix-strategy-lab{padding:12px}.btc-research-card dl{grid-template-columns:1fr}.btc-research-card dd{text-align:left}}

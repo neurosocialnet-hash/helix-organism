@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { MarketRhythmEngine } from '../src/organism/marketRhythmEngine.js';
+const r=new MarketRhythmEngine();
+const calm=r.sense({environment:{risk:.2,volatility:.2,trend:.7,liquidity:.9,momentum:.8,correlationStress:.1},feeds:{divergence:.1}});
+assert(Number.isFinite(calm.bpm)&&calm.bpm>=54&&calm.bpm<=220);
+const attack=r.choose(calm,{hasPosition:false,candidateQuality:.9,confidence:.9});
+assert(['ATTACK','CHARGE','MARCH','ESCAPE','DEFENCE'].includes(attack.chord));
+const shock=r.sense({environment:{risk:.95,volatility:.95,trend:.2,liquidity:.15,momentum:.8,correlationStress:.9},feeds:{divergence:.9}});
+assert.equal(shock.scenario,'SHOCK');
+const protect=r.choose(shock,{hasPosition:true,candidateQuality:.2,confidence:.2});
+assert(['DEFENCE','ESCAPE'].includes(protect.chord));
+const ev=r.evaluate({chord:'ATTACK',rhythmPhase:.1,scenario:'TREND'},{observed:.01,reward:.008});
+assert.equal(ev.timing,'ON_TIME');assert(ev.pattern.includes('ATTACK'));assert.equal(ev.patternStats.uses,1);
+console.log('PASS market rhythm, tactical chords, timing and strategy memory');

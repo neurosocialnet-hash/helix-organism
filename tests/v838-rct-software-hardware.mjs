@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import { BeePolicy } from '../src/organism/beePolicy.js';
+import { BUMBLEBEE_LIMIT, BUMBLEBEE_TYPES } from '../src/organism/bumblebeeEvolution.js';
+const p=new BeePolicy();
+assert.equal(p.bees.length,1000);
+assert.equal(p.bees.every(b=>b.rctBehavior?.state==='WAIT'),true,'all bees start with active signal waiting');
+const opp=[{asset:'SPY',confidence:.9,risk:.2},{asset:'QQQ',confidence:.8,risk:.25}];
+p.rctBehavior.step(p.bees,opp,{nt:p.nt,stress:.2,risk:.2,scenario:'TREND'});
+assert.equal(p.rctBehavior.snapshot().states.WAIT,1000,'first RCT tick waits for actual evidence');
+p.rctBehavior.step(p.bees,opp,{nt:p.nt,stress:.2,risk:.2,scenario:'TREND'});
+assert.equal(Object.values(p.rctBehavior.snapshot().states).reduce((a,b)=>a+b,0),1000);
+const snap=p.snapshot();
+assert.equal(snap.architectureDirective.hardware,'FLYWIRE_V783_IMMUTABLE_REFERENCE');
+assert.equal(snap.architectureDirective.software,'RCT_BEE_BEHAVIOR_ADAPTIVE_POLICY');
+assert.equal(snap.architectureDirective.regulator,'SUPERINSTANCE_NEUROMODULATION_REWARD');
+assert.equal(snap.neuromodulation.markers.length,7);
+assert.equal(snap.neuromodulation.hardware,'FLYWIRE v783');
+assert.equal(Number.isFinite(snap.neuromodulation.standbyReadiness),true);
+assert.equal(snap.neuromodulation.markers.every(marker=>marker.grade&&marker.color&&marker.role),true);
+assert.equal(Object.keys(BUMBLEBEE_TYPES).length,4);
+assert.equal(snap.bumblebees.limit,BUMBLEBEE_LIMIT);
+for(const bee of p.bees.slice(0,2)){bee.maturity=.9;bee.experience=.9;bee.readiness=.9;bee.energy=1;bee.virtualCash=150;bee.learningCycles=150;bee.memory=Array.from({length:120},(_,i)=>({cycle:i,reward:.01}));}
+const evolved=p.bumblebeeEvolution.evaluate(p.bees,120,.9);
+assert.equal(Boolean(evolved),true);
+assert.equal(p.bees.filter(bee=>bee.caste==='BUMBLEBEE').length,1);
+assert.equal(Object.hasOwn(BUMBLEBEE_TYPES,evolved.type),true);
+console.log('V8.38 RCT software/hardware directive: PASS');

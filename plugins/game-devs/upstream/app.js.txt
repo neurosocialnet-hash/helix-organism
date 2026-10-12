@@ -1,0 +1,71 @@
+import G from "../data/gdt_reference_data.json" with {type:"json"};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY="helix_gamedevs_v1";
+let S=JSON.parse(localStorage.getItem(KEY)||"null")||{capital:100,research:40,xp:0,fans:0,staff:1,projects:[],engines:["Basic Engine"],unlocks:[],events:[],active:null,contracts:0,marketing:0};
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(S));render()};
+const PB=window.HELIX_ECONOMY_BRIDGE;
+$("#provider").value=PB.getMode();
+function providerUI(){ $("#providerStatus").textContent=PB.getMode()==="synthetic"?"LOCAL FALLBACK · no external economy":PB.getMode().toUpperCase()+" · external result required"; }
+$("#provider").onchange=e=>{PB.setMode(e.target.value);providerUI();}; providerUI();
+function opts(el,a,map=x=>x){$(el).innerHTML=a.map(x=>`<option value="${x}">${map(x)}</option>`).join("")}
+opts("#topic",G.translation.topics);opts("#genre",Object.keys(G.genreWeights),x=>`${x} → ${G.translation.genres[x]}`);opts("#platform",G.translation.platforms);opts("#audience",G.translation.audiences);
+function office(){return [...G.offices].reverse().find(o=>S.xp>=o.xp)}
+function event(x){S.events.push(`${new Date().toLocaleTimeString()} · ${x}`);if(S.events.length>100)S.events.shift()}
+function render(){
+ let o=office();$("#stats").innerHTML=[["Capital",S.capital.toFixed(2)],["Research",S.research],["XP",S.xp],["Reputation/Fans",S.fans],["Staff/Bees",`${S.staff}/${o.staff}`],["Office",o.name],["Engines",S.engines.length]].map(x=>`<div class=row><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+ $("#pt").textContent=S.active?`${S.active.asset} · ${G.translation.genres[S.active.genre]} · ${S.active.platform}`:"Sin proyecto activo";
+ $("#log").innerHTML=S.events.slice().reverse().join("<br>");
+ $("#historyList").innerHTML=S.projects.slice().reverse().map(p=>`<div class=card><b>${p.asset}</b> · ${p.action} · ${p.review}/10<br><span class=small>${p.genre} → ${G.translation.genres[p.genre]} · reward ${p.reward}% · ${p.time}</span></div>`).join("");
+ $("#engines").innerHTML=S.engines.map(x=>`<div class=card>${x}</div>`).join("");
+ $("#researchList").innerHTML=G.research.map(([n,c])=>`<div class=card><b>${n}</b> · ${c} RP ${S.unlocks.includes(n)?"✓":`<button data-r="${n}" data-c="${c}">RESEARCH</button>`}</div>`).join("");
+ $$("[data-r]").forEach(b=>b.onclick=()=>{let c=+b.dataset.c;if(S.research<c)return alert("Research insuficiente");S.research-=c;S.unlocks.push(b.dataset.r);S.xp+=c;event(`Research unlocked: ${b.dataset.r}`);save()})
+}
+const dims=G.dimensions;
+$("#phases").innerHTML=[0,1,2].map((p)=>`<div class=phase><h3>FASE ${p+1}</h3>${dims.slice(p*3,p*3+3).map(d=>`<div class=slider><span title="${d.gdt}">${d.helix}</span><input type=range min=0 max=100 value=65 data-id="${d.id}"><b>65</b></div>`).join("")}</div>`).join("");
+$$("input[type=range]").forEach(x=>x.oninput=()=>x.parentElement.querySelector("b").textContent=x.value);
+$$("[data-t]").forEach(b=>b.onclick=()=>{$$(".tab").forEach(x=>x.classList.remove("on"));$("#"+b.dataset.t).classList.add("on")});
+$("#create").onclick=()=>{S.active={id:crypto.randomUUID(),time:new Date().toISOString(),asset:$("#asset").value.trim()||"ASSET",topic:$("#topic").value,genre:$("#genre").value,platform:$("#platform").value,audience:$("#audience").value,exposure:+$("#exposure").value,engine:S.engines.at(-1)};event(`Project started: ${S.active.asset}`);save()};
+function calc(){
+ if(!S.active)return null;let w=G.genreWeights[S.active.genre],v=$$("input[type=range]").map(x=>+x.value);
+ let weighted=v.reduce((a,x,i)=>a+x*w[i],0)/w.reduce((a,b)=>a+b,0);
+ let focus=100-(Math.max(...v)-Math.min(...v))*.18;
+ let researchBonus=Math.min(10,S.unlocks.length*.8),engineBonus=Math.min(8,(S.engines.length-1)*1.2),staffBonus=Math.min(6,Math.log2(S.staff+1)*1.3);
+ let score=Math.max(0,Math.min(100,weighted*.78+focus*.22+researchBonus+engineBonus+staffBonus));
+ let td=v.reduce((a,x,i)=>{a.tech+=x*dims[i].td[0]/100;a.design+=x*dims[i].td[1]/100;return a},{tech:0,design:0});
+ return {score,v,td};
+}
+$("#test").onclick=()=>{let e=calc();if(!e)return alert("Crea un proyecto");$("#review").textContent=`Development ${e.score.toFixed(1)}/100`;$("#metrics").innerHTML=`Technology ${e.td.tech.toFixed(0)} · Design ${e.td.design.toFixed(0)}<br>Engine: ${S.active.engine}`};
+$("#commit").onclick=async()=>{
+ let e=calc();if(!e)return alert("Crea un proyecto");
+ let repeat=S.projects.at(-1)?.genre===S.active.genre?-.04:0;
+ let quality=e.score/100+repeat;
+ let base={...S.active,sliders:Object.fromEntries(dims.map((d,i)=>[d.id,e.v[i]])),score:+e.score.toFixed(2),tech:+e.td.tech.toFixed(1),design:+e.td.design.toFixed(1)};
+ let ext=null;
+ try{ ext=await PB.request(base); }catch(err){ $("#providerStatus").textContent=`${PB.getMode().toUpperCase()} unavailable · project NOT committed`; return; }
+ let raw,action,review,source;
+ if(ext){
+   if(typeof ext.rewardPct!=="number") return alert("Economy provider returned invalid result");
+   raw=ext.rewardPct/100; action=ext.action||"WATCH"; review=Math.max(1,Math.min(10,ext.review||Math.round(quality*10))); source=PB.getMode();
+ } else {
+   let noise=(Math.random()-.5)*.025;raw=(quality-.55)*.055+noise;
+   action=quality>=.70?"BUY":quality>=.55?"WATCH":"ABSTAIN";review=Math.max(1,Math.min(10,Math.round(quality*10)));source="synthetic";
+ }
+ let reward=raw*100;
+ let p={...base,action,reward:+reward.toFixed(3),review,resultSource:source,economy:ext?.economy||null};
+ S.capital*=1+raw*(p.exposure/100);let rp=Math.max(2,Math.round(e.score/12));S.research+=rp;S.xp+=Math.max(4,Math.round(e.score/6));S.fans+=Math.max(0,(review-5)*3)+S.marketing;S.projects.push(p);S.active=null;S.marketing=0;
+ $("#review").textContent=`${"★".repeat(review)}${"☆".repeat(10-review)} · ${action}`;
+ $("#metrics").innerHTML=`Score ${p.score}<br>Reward ${p.reward}%<br>Source ${source}<br>Research +${rp}<br>Memory SAVED`;
+ event(`Released ${p.asset}: ${action}, review ${review}/10, reward ${p.reward}% [${source}]`);
+ window.dispatchEvent(new CustomEvent("helix:gamedevs:release",{detail:p}));
+ try{ if(window.parent!==window) window.parent.postMessage({schema:"HELIX-HOST-BRIDGE-V1",type:"GAMEDEVS_RELEASE",release:p,gameMemory:{lastRelease:p}},"*"); }catch(_){}
+ save();
+};
+$("#hire").onclick=()=>{let o=office();if(S.staff>=o.staff)return alert("Capacidad máxima de esta oficina");let cost=5+S.staff*2;if(S.capital<cost)return alert("Capital insuficiente");S.capital-=cost;S.staff++;event(`Bee/staff hired (-${cost})`);save()};
+$("#marketing").onclick=()=>{if(S.capital<2)return alert("Capital insuficiente");S.capital-=2;S.marketing+=2;event("Information/marketing campaign");save()};
+$("#contract").onclick=()=>{let gain=2+Math.random()*3;S.capital+=gain;S.contracts++;S.xp+=2;event(`Contract completed +${gain.toFixed(2)}`);save()};
+$("#makeEngine").onclick=()=>{let c=+$("#engineCost").value,n=$("#engineName").value.trim();if(!n||S.research<c)return alert("Nombre o Research insuficiente");S.research-=c;S.engines.push(n);S.xp+=c;event(`Engine created: ${n}`);save()};
+$("#export").onclick=()=>{let a=document.createElement("a"),b=new Blob([JSON.stringify({schema:"HELIX-GAME-DEVS-V1",state:S},null,2)],{type:"application/json"});a.href=URL.createObjectURL(b);a.download="HELIX-GAME-DEVS-V1-memory.json";a.click();URL.revokeObjectURL(a.href)};
+$("#importBtn").onclick=()=>$("#importFile").click();$("#importFile").onchange=async e=>{try{let j=JSON.parse(await e.target.files[0].text());if(j.schema!=="HELIX-GAME-DEVS-V1")throw 0;S=j.state;event("Memory imported");save()}catch{alert("Memoria incompatible")}};
+$("#reset").onclick=()=>{if(confirm("Resetear GAME-DEVS?")){localStorage.removeItem(KEY);location.reload()}};
+window.HELIX_GAMEDEVS={version:"1.0",observe:()=>structuredClone(S),manifest:()=>({schema:"HELIX-GAME-DEVS-V1",event:"helix:gamedevs:release"}),injectMarketResult:(r)=>window.dispatchEvent(new CustomEvent("helix:market:result",{detail:r}))};
+render();

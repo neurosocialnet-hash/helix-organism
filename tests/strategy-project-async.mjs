@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {StrategyProjectRegistry} from '../src/organism/strategyProjectRegistry.js';
+import {STRATEGY_PROJECTS} from '../src/organism/strategyProjects.js';
+const registry=new StrategyProjectRegistry(),id=STRATEGY_PROJECTS[2].strategies[0];registry.enable('project_03',true);registry.assign('BEE-001','project_03',id);registry.assign('BEE-002','project_03',id);
+const input={mode:'PAPER',asset:'SPY',owner:'HELIX',packet:{asset:'SPY'},now:Date.now()};
+let calls=0;const runner=async()=>{calls++;return {ready:true,intent:'EVALUATION',execution:'NONE',netPnl:-1,totalCosts:1,maxDrawdown:.01,errors:[]};};
+const bees=await registry.evaluateAssignmentsAsync(()=>input,runner);assert.equal(calls,1,'same strategy/data evaluation is shared');assert.equal(bees['BEE-001'].netPnl,-1);assert.equal(bees['BEE-002'].execution,'NONE');
+let release;const pending=registry.evaluateAsync('project_03',input,()=>new Promise(resolve=>{release=resolve;}));registry.enable('project_03',false);release({ready:true,intent:'EVALUATION'});assert.equal((await pending).reason,'CONFIGURATION_CHANGED');assert.equal(registry.results.project_03.ready,false);
+registry.enable('project_03',true);const errors=await registry.evaluateAssignmentsAsync(bee=>{if(bee==='BEE-001')throw new Error('NO_DATA');return input;},runner);assert.equal(errors['BEE-001'].reason,'NO_DATA');assert.equal(errors['BEE-002'].ready,true);
+await registry.evaluateAsync('project_03',input,async()=>{throw new Error('WORKER_FAILED');});assert.equal(registry.results.project_03.reason,'WORKER_FAILED');
+console.log('PASS worker error isolation, per-bee results, shared evaluation, stale result rejected after config change');

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {chatMemoryContext,readChatMemory} from '../server/ai/chatMemoryContext.js';
+const small={knowledge:[{source:'Supermemory',confidence:0.4}]};
+assert.equal(chatMemoryContext(small),small);
+const large={knowledge:[{source:'Supermemory',synthesis:'x'.repeat(50000)}]};
+const before=JSON.stringify(large),bounded=chatMemoryContext(large);
+assert.equal(bounded.truncated,true);
+assert.equal(bounded.originalCharacters,before.length);
+assert.equal(bounded.excerpt.length,6000);
+assert.equal(JSON.stringify(large),before);
+assert.ok(JSON.stringify(bounded).length<7000);
+assert.equal(await readChatMemory(()=>small),small);
+await assert.rejects(readChatMemory(()=>new Promise(()=>{}),10),/memory-context-timeout/);
+await assert.rejects(readChatMemory(()=>Promise.reject(new Error('offline'))),/offline/);
+console.log('PASS bounded read-only memory transport, explicit omissions, originals preserved');

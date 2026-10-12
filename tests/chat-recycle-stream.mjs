@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {consumeModelStream} from '../server/ai/streamingResponse.js';
+import {readChatResponse} from '../src/organism/chatStream.js';
+const stream=text=>new ReadableStream({start(c){const bytes=new TextEncoder().encode(text);for(let i=0;i<bytes.length;i+=7)c.enqueue(bytes.slice(i,i+7));c.close()}});
+const packet=delta=>'data: '+JSON.stringify({choices:[{delta}]})+'\n\n';
+const events=[];
+const result=await consumeModelStream(stream(packet({reasoning_content:'private'})+packet({content:'<think>private'})+packet({content:'</think>Memoria útil'})+'data: [DONE]\n\n'),e=>events.push(e),'test');
+assert.equal(result.answer,'Memoria útil');
+assert.ok(events.filter(e=>e.type==='answer').every(e=>!e.answer.includes('private')));
+const updates=[];
+const response=new Response(stream(events.map(e=>'data: '+JSON.stringify(e)+'\n\n').join('')+'data: '+JSON.stringify({type:'done',...result})+'\n\n'),{headers:{'content-type':'text/event-stream'}});
+assert.equal((await readChatResponse(response,e=>updates.push(e))).answer,'Memoria útil');
+assert.ok(updates.some(e=>e.type==='progress'));
+await assert.rejects(readChatResponse(new Response(stream('data: {"type":"error","error":"MODEL_RESPONSE_TIMEOUT"}\n\n'),{headers:{'content-type':'text/event-stream'}})),/MODEL_RESPONSE_TIMEOUT/);
+await assert.rejects(readChatResponse(new Response(stream(''),{headers:{'content-type':'text/event-stream'}})),/AI_STREAM_INTERRUPTED/);
+console.log('chat stream: UTF-8, progress, answer, hidden reasoning and errors PASS');

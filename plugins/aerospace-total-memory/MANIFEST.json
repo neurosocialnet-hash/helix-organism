@@ -1,0 +1,19 @@
+{
+  "id": "aerospace-total-memory",
+  "version": "1.0.0-helix-adapter.1",
+  "defaultEnabled": false,
+  "memory": "AEROSPACE TOTAL MEMORY",
+  "alias": "SUPERMEMORY",
+  "aiEngine": "INTEGRATED",
+  "sources": [
+    "UNIVERSAL MEMORY"
+  ],
+  "fusion": "PROVENANCE_PRESERVING_INCREMENTAL",
+  "recycle": "WRITE_VERIFY_COMMIT_CONSOLIDATE_PRUNE",
+  "execution": "NO_DIRECT_MARKET_EXECUTION",
+  "consumer": "AEROSPACE GAME DEV",
+  "superInstance": "CONNECTED_WITH_EXISTING_AUTHORITY",
+  "upstream": "D: OPERATIVE -> CONSOLIDATION / STUDY -> E: UNIVERSAL",
+  "memoryPath": "C:\\Aerospace Total Memory\\Supermemory\\aerospace_total_memory.sqlite",
+  "missingMemoryPolicy": "ABORT_NO_EMPTY_FALLBACK"
+}

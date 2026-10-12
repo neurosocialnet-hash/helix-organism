@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {portableContext,portableIdentity} from '../server/ai/portableContext.js';
+const source={mode:'PAPER',cash:100,positions:[{asset:'SPY',quantity:0.1}],orders:[{id:'x',decisionTime:10,executionTime:12}],aerospace:{knowledge:Array.from({length:100},()=>({synthesis:'x'.repeat(10000)}))}};
+const before=JSON.stringify(source),packed=portableContext(source);
+assert.equal(packed.L1_CURRENT_STATE.cash,100);
+assert.equal(packed.L2_RECENT_MEMORY.orders.items[0].decisionTime,10);
+assert.equal(packed.L4_DEEP_ARCHIVE.loaded,false);
+assert.ok(JSON.stringify(packed).length<3500);
+assert.equal(JSON.stringify(source),before);
+assert.match(portableIdentity,/S1-S5/);assert.match(portableIdentity,/UNKNOWN/);
+assert.match(portableIdentity,/PAPER y REAL/);
+const online=portableContext({...source,externalKnowledge:{sources:['CNBC'],items:[{source:'CNBC',title:'Actual news',date:1791407959000,url:'https://example.org/news'}]}});
+assert.equal(online.L3_RETRIEVED_MEMORY.externalKnowledge.items.items[0].source,'CNBC');
+console.log('PASS portable identity, hierarchical actual context, temporal fields, no source mutations');

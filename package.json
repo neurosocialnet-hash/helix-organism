@@ -1,0 +1,24 @@
+{
+  "name": "dna-market-helix-v1",
+  "version": "8.43.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:consolidation": "node tests/position-owner-equivalence.mjs && node tests/position-exit-costs.mjs && node tests/finance-snapshot.mjs && node tests/portfolio-refresh.mjs && node tests/control-switches.mjs && npm run test:projects",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:projects": "node tests/strategy-projects.mjs && node tests/strategy-project-routing.mjs && node tests/strategy-project-async.mjs && node tests/strategy-temporal-evaluation.mjs && node tests/hummingbot-paper-replay.mjs && node tests/strategy-project-consolidation.mjs",
+    "test": "node tests/graphics-safety.mjs && node tests/paper-operation-sync.mjs && node tests/superinstance-ai.mjs && node tests/usb-local-ai.mjs && node tests/integration.mjs && node tests/trading212.mjs && node tests/manifold.mjs && node tests/bee-learning.mjs && node tests/market-rhythm.mjs && node tests/cognitive-beta.mjs && node tests/paper-last-causal.mjs && node tests/v827-consolidation.mjs && node tests/v828-consolidation.mjs && node tests/v829-session-safety.mjs && node tests/v830-assembly.mjs && node tests/v832-operations-rct.mjs && node tests/v833-operation-growth-rct.mjs && node tests/v834-strategy-repository.mjs && node tests/v835-memory-superintendence.mjs && node tests/v836-europe-superinstance.mjs && node tests/v837-synaptic-rct-global-layout.mjs && node tests/v8371-collective-memory.mjs && node tests/v838-rct-software-hardware.mjs && node tests/v839-fast-rct.mjs && node tests/v843-finance.mjs && node tests/v843-global-tab.mjs && node tests/v843-system-indicators.mjs && node tests/v843-sevenbee-startup.mjs && node tests/v843-sevenbee-fusion.mjs && node tests/v843-finance-outbox.mjs && node tests/v844-hive-architecture.mjs && node tests/v844-process-errors.mjs && node tests/paper-memory-payoff.mjs && node tests/sevenbee-closed-learning.mjs",
+    "test:gamedevs": "node tests/v844-gamedevs-routing.mjs && node tests/v844-gamedevs.mjs",
+    "test:economy": "node tests/v844-economy.mjs",
+    "test:strategies": "node tests/github-paper-strategies.mjs && node tests/candle-strategies.mjs && node tests/market-candles.mjs && node tests/technical-catalog-coverage.mjs && node tests/strategy-operation-mode.mjs && node tests/btc-memory-ownership.mjs && node tests/micro-investment.mjs && node tests/eagle-action-paper.mjs && node tests/eagle-paper-market.mjs && node tests/eagle-paper-resume.mjs && node tests/plugin-portfolio.mjs && node tests/bee-asset-chart.mjs && node tests/paper-session-reset.mjs && node tests/bee-geopositioning.mjs",
+    "test:connections": "node tests/v843-system-indicators.mjs && node tests/v845-paper-learning.mjs"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.2"
+  }
+}

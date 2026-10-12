@@ -1,0 +1,13 @@
+{
+  "project": "ABSOLUTE_PATH_TO_YOUR_CLONE",
+  "sevenbeeProject": "ABSOLUTE_PATH_TO_YOUR_CLONE/integrations/sevenbee",
+  "paths": {
+    "organism": "PATH_TO_YOUR_VERIFIED_ORGANISM_MEMORY.sqlite",
+    "gamedevs": "PATH_TO_YOUR_VERIFIED_GAMEDEVS_MEMORY.sqlite",
+    "economy": "PATH_TO_YOUR_VERIFIED_ECONOMY_MEMORY.sqlite",
+    "finance": "PATH_TO_YOUR_VERIFIED_FINANCE_MEMORY.sqlite",
+    "universal": "PATH_TO_YOUR_VERIFIED_UNIVERSAL_MEMORY.sqlite",
+    "aerospace": "PATH_TO_YOUR_VERIFIED_AEROSPACE_MEMORY.sqlite",
+    "sevenbee": "PATH_TO_YOUR_VERIFIED_SEVENBEE_MEMORY.sqlite"
+  }
+}

@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL('../'+p, import.meta.url),'utf8');
+const main=read('src/main.js'), css=read('src/style.css'), hive=read('src/organism/hiveView.js'), coord=read('src/organism/beeExecutionCoordinator.js'), policy=read('src/organism/beePolicy.js'), index=read('index.html');
+const must=(v,m)=>{if(!v) throw new Error(m)};
+must(main.includes('MEDIA AFFILIATES — BLOOMBERG LIVE'),'G: V8.26 temperature media renderer not restored');
+must(main.includes('MARKET NEWS AFFILIATE · LIVE DATA CHANNEL'),'G: V8.26 global media structure not restored');
+must(!css.includes('V8.28 CONSOLIDATED PHARMA HUD'),'G: post-V8.26 Pharma override leaked into baseline');
+must(hive.includes('LAYERS/NODES ACCELERATOR'),'G: V8.26 hive renderer not restored');
+must(policy.includes('population=1000')&&policy.includes('i<=this.population'),'M/S: 1000-bee population contract missing');
+for(const m of ['OPERATING','LEARNING','MANAGE_ONLY','DORMANT']) must(policy.includes(m),'M/S: session mode '+m+' missing');
+must(coord.includes('preflight') || coord.includes('blocked'),'I: BeeExecutionCoordinator gate missing');
+must(main.includes('data-tab="superinstance"'),'I: Superinstance navigation missing');
+must(index.includes('await import("/src/main.js")'),'V: static Vite boot import missing');
+must(!index.includes('Date.now()'),'V: dynamic cache-busting import still present');
+console.log('V8.30 assembly: PASS');

@@ -1,0 +1,25 @@
+import {InspectorWindows} from './inspectorWindows.js';
+import {assetIdentityMarkup} from './assetIdentity.js';
+import {paperOperationChart} from './paperOperationChart.js';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const value=(v,d=4)=>v!==null&&v!==undefined&&Number.isFinite(Number(v))?Number(v).toLocaleString('es-ES',{maximumFractionDigits:d}):'Sin dato';
+export function sevenBeeLedgerChart(operation,ledger){
+ const asset=operation.instrument;
+ const trades=(ledger.operations||[]).filter(row=>row.account==='7BEE_PAPER'&&row.instrument===asset&&row.status==='FILLED').map(row=>({id:row.id,event_key:'7BEE:'+row.id,asset:row.instrument,paper_or_live:'PAPER',event_type:row.side,quantity:row.quantity,entry_price:row.side==='BUY'?row.price:null,exit_price:row.side==='SELL'?row.price:null,realized_pnl:row.monetaryPnl,timestamp:new Date(row.ts*1000).toISOString()}));
+ return paperOperationChart({asset,financeEventKey:'7BEE:'+operation.id},{finance:{state:{ledgerTrades:trades}}},{sourceLabel:'7BEE · historial PAPER propio · solo lectura. No modifica la cuenta HELIX.'});
+}
+export function mountSevenBeePaperSide(container,{fetchImpl=fetch,base='http://127.0.0.1:3001'}={}){
+ const panel=document.createElement('aside');panel.className='sevenbee-paper-side';panel.innerHTML='<header><div><small>CUENTA INDEPENDIENTE · USD</small><h2>7BEE · OPERACIONES PAPER</h2></div><a href="http://127.0.0.1:8787/" target="_blank" rel="noopener noreferrer">Abrir plugin ↗</a></header><p data-seven-status role="status">Conectando con el historial de 7Bee…</p><div data-seven-account></div><div class="sevenbee-operation-grid" data-seven-operations></div>';
+ container.append(panel);let state=null,pending=null,key=null,disposed=false;const inspectors=new InspectorWindows('sevenbee-paper');
+ const render=()=>{
+  const status=panel.querySelector('[data-seven-status]');if(!state?.available){status.textContent=state?.error||'Historial pendiente';return;}
+  status.textContent=(state.refreshError?'Último historial · '+state.refreshError:'Historial PAPER · '+state.operations.length+' últimas de '+state.total+' operaciones')+(state.checkedAt?' · '+new Date(state.checkedAt*1000).toLocaleTimeString():'');
+  const signature=JSON.stringify([state.account,state.operations]);if(key===signature)return;key=signature;const account=state.account||{};
+  panel.querySelector('[data-seven-account]').innerHTML='<div class="sevenbee-account-summary"><span>Saldo <b>'+value(account.cash,2)+' USD</b></span><span>Posición <b>'+value(account.quantity,8)+' BTC</b></span><span>Resultado cerrado <b>'+value(account.realized_pnl,4)+' USD</b></span></div>';
+  panel.querySelector('[data-seven-operations]').innerHTML=state.operations.map(row=>'<button type="button" class="sevenbee-operation" data-seven-operation="'+esc(row.id)+'" data-side="'+esc(row.side)+'"><header>'+assetIdentityMarkup(row.instrument)+'<b>'+esc(row.side)+'</b></header><dl><dt>Cantidad</dt><dd>'+value(row.quantity,8)+'</dd><dt>Precio USD</dt><dd>'+value(row.price,2)+'</dd><dt>Comisión USD</dt><dd>'+value(row.fee,5)+'</dd><dt>Neto cerrado</dt><dd>'+(row.side==='SELL'?value(row.monetaryPnl,5)+' USD':'Pendiente')+'</dd></dl><small>'+esc((row.beeIds||[]).join(' · ')||'Sin atribución')+'</small><small>'+new Date(row.ts*1000).toLocaleString()+'</small></button>').join('')||'<p>Sin operaciones PAPER registradas.</p>';
+ };
+ const refresh=()=>{if(pending||disposed)return pending;pending=(async()=>{try{const response=await fetchImpl(base+'/sevenbee/paper-ledger',{signal:AbortSignal.timeout(15000)});const body=await response.json();if(!response.ok)throw Error(body.error||'Historial no disponible');if(disposed)return;state=body;render();}catch(error){if(!disposed)panel.querySelector('[data-seven-status]').textContent='Sin conexión · '+error.message;}finally{pending=null;}})();return pending;};
+ panel.addEventListener('click',event=>{const button=event.target.closest('[data-seven-operation]');if(!button)return;const selected=state?.operations.find(row=>String(row.id)===button.dataset.sevenOperation);if(!selected)return;inspectors.open({key:'7BEE:'+selected.id,title:'7BEE RCT / '+selected.instrument,subtitle:'Cuenta 7Bee PAPER · operaciones registradas',tabs:[{id:'chart',label:'ENTRADA / SALIDA'},{id:'operation',label:'OPERACIÓN'}],active:'chart',panels:()=>({chart:sevenBeeLedgerChart(selected,state),operation:InspectorWindows.rows([['CUENTA','7BEE PAPER'],['LADO',selected.side],['CANTIDAD',selected.quantity],['PRECIO USD',selected.price],['COMISIÓN USD',selected.fee],['NETO CERRADO USD',selected.monetaryPnl],['ABEJAS',(selected.beeIds||[]).join(' · ')],['FECHA',new Date(selected.ts*1000).toLocaleString()]])})});});
+ refresh();const timer=setInterval(()=>{if(!document.hidden&&panel.offsetParent!==null)refresh();},10000);
+ return {element:panel,refresh,destroy(){disposed=true;clearInterval(timer);clearInterval(inspectors.liveTimer);for(const w of inspectors.windows.values()){inspectors.dock(w);w.remove();}panel.remove();}};
+}

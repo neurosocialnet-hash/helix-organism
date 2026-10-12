@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {determineBeeGeopositioning} from '../src/organism/beeGeopositioning.js';
+const now=Date.now(),bees=Array.from({length:12},(_,i)=>({id:'B'+i,role:'ANALYST',sessionMode:'OPERATING',active:true}));
+const feed={provider:'REAL_RESOURCE_FEED',fetchedAt:now,resources:[{symbol:'SPY',country:'US',category:'TECH',lat:40,lon:-74,concentration:.3},{symbol:'BTC',lat:1,lon:1},{symbol:'INVALID',lat:95,lon:0}]};
+const proposals=bees.map(b=>({beeId:b.id,asset:'SPY'}));const r=determineBeeGeopositioning(bees,proposals,feed,{now});
+assert.equal(r.owner,'SUPER_INSTANCE');assert.equal(r.assignedCount,12);assert(Object.values(r.assignments).every(a=>a.resourceKey==='SPY'&&a.lat===40&&a.lon===-74&&a.reason==='ACTION_ASSET_LOCATION'));
+assert.deepEqual(determineBeeGeopositioning(bees,proposals,{...feed,fetchedAt:now-1000000},{now}).assignments,{});
+assert.deepEqual(determineBeeGeopositioning(bees,proposals,feed,{now,enabled:false}).assignments,{});
+assert.equal(determineBeeGeopositioning([{...bees[0],sessionMode:'DORMANT'}],proposals,feed,{now}).assignedCount,0);
+assert.deepEqual(determineBeeGeopositioning(bees,proposals,feed,{now}),r);
+console.log('PASS Superinstance resource geography, action targets, freshness, on/off, invalid coordinates and BTC ownership');

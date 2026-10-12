@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {GameDevsService} from '../server/plugins/gameDevsRoutes.js';
+const service=new GameDevsService({dataHome:'.'});
+let reads=0,release;
+service.store=async()=>{reads++;await new Promise(resolve=>{release=resolve;});return {config:{gameDevsEnabled:false},projects:[]};};
+const first=service.syncPaper();
+await new Promise(resolve=>setImmediate(resolve));
+const queued=Array.from({length:100},()=>service.syncPaper());
+assert(queued.every(job=>job===first));assert.equal(reads,1);
+release();await Promise.all([first,...queued]);
+const next=service.syncPaper();await new Promise(resolve=>setImmediate(resolve));
+assert.equal(reads,2);release();await next;
+service.store=async()=>{throw Error('Storage unavailable');};
+await assert.rejects(service.syncPaper(),/Storage unavailable/);
+service.store=async()=>({config:{gameDevsEnabled:false}});
+await service.syncPaper();
+console.log('PASS slow PAPER sync coalesces 100 ticks, resumes after completion and recovers after storage failure');

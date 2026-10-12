@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { BeeCognitiveSubstrate } from '../src/organism/beeCognitiveSubstrate.js';
+const c=new BeeCognitiveSubstrate();
+const opp=[{asset:'SPY',shortScore:.55,longScore:.56,confidence:.7,risk:.3}];
+const market={risk:.3,volatility:.25,trend:.7,volume:.8,assets:{spy:{change:1.2}}};
+const feed={consensus:.7,divergence:.2}; const state={stress:.2};
+for(let i=0;i<8;i++) c.apply(opp,market,feed,state);
+const s=c.snapshot(); assert.equal(s.beta,true); assert.ok(s.contextMemory.length>0); assert.ok(s.metrics.consolidation>0); assert.ok(Number.isFinite(s.last.assets.SPY.configural));
+const r=new BeeCognitiveSubstrate(); assert.equal(r.restore(s),true); assert.equal(r.tick,s.tick);
+console.log('PASS V8.23 cognitive substrate, consolidation and restore');

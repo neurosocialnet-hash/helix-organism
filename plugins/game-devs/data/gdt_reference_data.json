@@ -1,0 +1,261 @@
+{
+  "provenance": {
+    "mechanics": "Transcription based on publicly documented GDT mechanics and open companion datasets; no proprietary game code/assets included.",
+    "official_mod_api": "greenheartgames/gdt-modAPI",
+    "assistant_dataset": "boeloep/GameDevTycoon-Assistant",
+    "reference_version": "GDT data tables reported by assistant as v1.7.9"
+  },
+  "dimensions": [
+    {
+      "id": "engine",
+      "gdt": "Engine",
+      "helix": "Fundamentals / Data Engine",
+      "td": [
+        80,
+        20
+      ]
+    },
+    {
+      "id": "gameplay",
+      "gdt": "Gameplay",
+      "helix": "Price Behaviour",
+      "td": [
+        20,
+        80
+      ]
+    },
+    {
+      "id": "story",
+      "gdt": "Story / Quests",
+      "helix": "Narrative / Thesis",
+      "td": [
+        10,
+        90
+      ]
+    },
+    {
+      "id": "dialogues",
+      "gdt": "Dialogues",
+      "helix": "News / Sentiment",
+      "td": [
+        10,
+        90
+      ]
+    },
+    {
+      "id": "level",
+      "gdt": "Level Design",
+      "helix": "Market Structure",
+      "td": [
+        40,
+        60
+      ]
+    },
+    {
+      "id": "ai",
+      "gdt": "AI",
+      "helix": "Predictive Signals",
+      "td": [
+        80,
+        20
+      ]
+    },
+    {
+      "id": "world",
+      "gdt": "World Design",
+      "helix": "Macro Environment",
+      "td": [
+        20,
+        80
+      ]
+    },
+    {
+      "id": "graphics",
+      "gdt": "Graphics",
+      "helix": "Technical Structure",
+      "td": [
+        60,
+        40
+      ]
+    },
+    {
+      "id": "sound",
+      "gdt": "Sound",
+      "helix": "Secondary Signals",
+      "td": [
+        60,
+        40
+      ]
+    }
+  ],
+  "genreWeights": {
+    "Action": [
+      1.0,
+      0.9,
+      0.7,
+      0.4,
+      0.8,
+      0.8,
+      0.5,
+      1.0,
+      0.8
+    ],
+    "Adventure": [
+      0.6,
+      0.8,
+      1.0,
+      1.0,
+      0.9,
+      0.4,
+      1.0,
+      0.8,
+      0.8
+    ],
+    "RPG": [
+      0.6,
+      0.9,
+      1.0,
+      0.9,
+      0.9,
+      0.6,
+      1.0,
+      0.8,
+      0.8
+    ],
+    "Simulation": [
+      1.0,
+      1.0,
+      0.4,
+      0.3,
+      0.8,
+      1.0,
+      0.7,
+      0.9,
+      0.8
+    ],
+    "Strategy": [
+      1.0,
+      0.8,
+      0.4,
+      0.4,
+      1.0,
+      1.0,
+      0.8,
+      0.7,
+      0.6
+    ],
+    "Casual": [
+      0.5,
+      1.0,
+      0.4,
+      0.4,
+      0.7,
+      0.4,
+      0.5,
+      1.0,
+      1.0
+    ]
+  },
+  "translation": {
+    "topics": [
+      "Broad Market",
+      "Technology",
+      "AI / Semiconductors",
+      "Financials",
+      "Energy",
+      "Healthcare",
+      "Industrials",
+      "Consumer",
+      "Crypto",
+      "Rates / Bonds",
+      "Commodities",
+      "FX"
+    ],
+    "platforms": [
+      "NYSE / NASDAQ",
+      "ETF",
+      "Crypto Exchange",
+      "Bond Market",
+      "FX",
+      "Commodities"
+    ],
+    "audiences": [
+      "Short Horizon",
+      "Balanced",
+      "Long Horizon"
+    ],
+    "genres": {
+      "Action": "Momentum",
+      "Adventure": "Event / Catalyst",
+      "RPG": "Fundamental Growth",
+      "Simulation": "Quant / Model",
+      "Strategy": "Macro / Allocation",
+      "Casual": "Simple / Defensive"
+    }
+  },
+  "research": [
+    [
+      "Targeted Regimes",
+      20
+    ],
+    [
+      "Market Research",
+      20
+    ],
+    [
+      "Custom Analysis Engine",
+      30
+    ],
+    [
+      "Advanced Signals",
+      35
+    ],
+    [
+      "Multi-Asset",
+      40
+    ],
+    [
+      "Risk Lab",
+      45
+    ],
+    [
+      "Large Positions",
+      50
+    ],
+    [
+      "R&D Lab",
+      60
+    ],
+    [
+      "Connectome Engine",
+      80
+    ]
+  ],
+  "offices": [
+    {
+      "name": "Garage Hive",
+      "xp": 0,
+      "staff": 1
+    },
+    {
+      "name": "Small Hive",
+      "xp": 100,
+      "staff": 4
+    },
+    {
+      "name": "Research Hive",
+      "xp": 350,
+      "staff": 7
+    },
+    {
+      "name": "Quant Lab",
+      "xp": 800,
+      "staff": 20
+    },
+    {
+      "name": "Institutional Hive",
+      "xp": 1800,
+      "staff": 1000
+    }
+  ]
+}

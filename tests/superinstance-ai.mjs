@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { SuperInstanceAI } from '../src/organism/superInstanceAI.js';
+import { aiStatus, answerSuperinstance } from '../server/ai/superinstanceAI.js';
+import { DigitalRescueAI } from '../src/organism/digitalRescueAI.js';
+
+globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
+const snapshot={tick:42,state:{regime:'TREND'},environment:{risk:.2,volatility:.3,trend:.8},feeds:{processed:400},telemetry:{latencyMs:7,errors:0},globalResources:{provider:'YAHOO_FINANCE',fetchedAt:Date.now(),resources:[{name:'COPPER',symbol:'HG=F',country:'CL',category:'INDUSTRIAL',concentration:.62,change:1.2,capitalFlow:620},{name:'GOLD',symbol:'GC=F',country:'CH',category:'METALS',concentration:.38,change:.4,capitalFlow:380}]},lab:{marketOpen:true,equity:101,cash:90,positions:{SPY:.1}},bee:{capitalHeat:{resourcePressure:.9,concentration:.8,depletedBees:12,activeCapitalBees:5,cash:10,invested:91,equity:101},bees:[{active:true}],hives:[{}],session:{OPERATING:1},learningCycles:3,equity:101,cash:90,ledger:[{id:'B1',ticker:'SPY',action:'BUY',status:'PSEUDO_EXECUTED',confidence:.8,risk:.2,catalogStrategyId:'TREND_EMA_12_26',technicalReason:'EMA12_CROSS_ABOVE'}],pending:[],learningTrace:[],strategies:[],technical:{lastSignals:{SPY:{strategyId:'TREND_EMA_12_26',ready:true,entry:true,exit:false,confidence:.75,reason:'EMA12_CROSS_ABOVE',metrics:{ema12:101,ema26:100}}}},superInstanceState:{scenario:'TREND',chord:'ATTACK',catalogStrategyId:'TREND_EMA_12_26'}}};
+const engine=new SuperInstanceAI({snapshot:()=>snapshot},{quality:()=>({name:'HIGH'}),checkout:()=>({id:'TEST',faults:[],corrections:['NONE']})});
+const context=engine.context();
+assert.equal(context.strategy.active,'TREND_EMA_12_26');
+assert.equal(context.globalResources.dominant.name,'COPPER');
+assert.equal(context.globalResources.orientationPrinciples.noDirectOrders,true);
+assert.equal(context.directive.name,'RCT_OPEN_PARK_V2');assert.equal(context.directive.collectiveVeto,false);assert.equal(context.directive.thresholdOwner,'SUPERMEMORY');assert.equal(context.directive.canPlaceOrders,false);
+assert.match(engine.local('directiva y supermemory',context),/SUPERMEMORY/);
+assert.match(engine.local('analiza recursos y concentracion',context),/DECISION: EMPRENDEDORA CUALIFICADA/);
+assert.match(engine.local('explica la estrategia técnica',context),/ENTRADAS CONFIRMADAS SPY/);
+assert.match(engine.local('cómo está la cartera',context),/EQUITY 101/);
+const rescue=new DigitalRescueAI();
+const rescueReport=rescue.analyze({...snapshot,feeds:{processed:0},lab:{...snapshot.lab,quoteAgeMs:20*60*1000}});
+assert.equal(rescueReport.level,'CRITICAL');
+assert.equal(rescueReport.principles.readOnly,true);assert(rescueReport.findings.some(item=>item.id==='CAPITAL_PRESSURE'));assert.equal(rescueReport.metrics.capitalHeat.activeCapitalBees,5);
+assert.equal(rescueReport.principles.preserveMemory,true);
+assert.match(rescue.summary(),/FEEDS_EMPTY/);
+assert.equal(aiStatus().configured,aiStatus().provider==='llamafile'||Boolean(process.env.OPENAI_API_KEY));
+if(!process.env.OPENAI_API_KEY&&aiStatus().provider!=='llamafile')assert.equal(await answerSuperinstance({message:'status'}),null);
+console.log('PASS Superinstance contextual AI and optional model provider');

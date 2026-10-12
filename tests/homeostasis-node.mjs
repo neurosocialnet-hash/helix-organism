@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';
+import {homeostasisNode} from '../src/organism/homeostasisNode.js';
+const node=homeostasisNode({energy:.8,reserves:.6,health:1,stress:.2});assert(Math.abs(node.value-.8)<1e-12);assert.equal(node.connections.length,7);assert.equal(node.kind,'EXISTING_HOMEOSTASIS_VIEW');assert.equal(homeostasisNode({energy:1}).value,null);assert.equal(homeostasisNode({energy:0,reserves:0,health:0,stress:1}).value,0);assert.equal(homeostasisNode({energy:2,reserves:2,health:2,stress:-1}).value,1);console.log('PASS homeostasis node, existing index, missing data and bounds');

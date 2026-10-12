@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {canOperateAsset} from '../src/organism/assetOwnership.js';
+import {partitionConfidenceEvidence,memoryOwner} from '../src/organism/memoryOwnership.js';
+import {aggregateProposals,allocateResources} from '../src/organism/hiveIntelligence.js';
+import {BeePolicy} from '../src/organism/beePolicy.js';
+assert(!canOperateAsset('HELIX','BTC'));assert(!canOperateAsset('HELIX','BTC-USD'));assert(canOperateAsset('SEVENBEE','BTC_USD'));assert(canOperateAsset('HELIX','SPY'));
+const raw={available:true,checkedAt:Date.now(),samples:[{asset:'BTC',originSource:'sevenbee',confidence:.8,reward:.1},{asset:'BTC',originSource:'organism',confidence:.6,reward:-.1},{asset:'SPY',originSource:'organism',confidence:.7,reward:.05}],experimentalPaper:{enabled:true,resources:[{asset:'BTC-USD',strategyId:'GRAFT'},{asset:'SPY',strategyId:'OTHER'}]}};
+const original=JSON.stringify(raw),host=partitionConfidenceEvidence(raw,'HELIX'),seven=partitionConfidenceEvidence(raw,'SEVENBEE');
+assert.equal(host.samples.length,1);assert.equal(host.samples[0].asset,'SPY');assert.equal(host.experimentalPaper.resources[0].asset,'SPY');
+assert.equal(seven.samples.length,1);assert.equal(seven.samples[0].originSource,'sevenbee');assert.equal(seven.experimentalPaper.resources[0].asset,'BTC-USD');assert.equal(memoryOwner('BTC','organism'),'HISTORICAL_HOST_BTC');assert.equal(JSON.stringify(raw),original);
+const proposal={beeId:'BEE-001',asset:'BTC',intent:'ENTRY_PROPOSAL',confidence:.9,risk:.01,rctAuthorized:true,technicalConfirmed:true};
+const now=Date.now(),context={executionOwner:'HELIX',mode:'PAPER',now,portfolio:{equity:100,cash:100,exposure:0,periodLoss:0,positions:{}},markets:{BTC:{price:100,quoteTime:now,marketOpen:true,volatility:.01,liquidityNotional:100000,spreadBps:1,slippageBps:1,exitFeasible:true,rewardRisk:2}}};
+const rejected=allocateResources(aggregateProposals([proposal]),context).directives[0];assert.equal(rejected.decision,'REJECT');assert(rejected.reasons.includes('BTC_EXCLUSIVE_SEVENBEE'));assert.equal(rejected.quantity,0);
+assert.equal(allocateResources(aggregateProposals([proposal]),{...context,executionOwner:'SEVENBEE'}).directives[0].decision,'APPROVE');
+const policy=new BeePolicy({population:1});policy.learn({executionMode:'PAPER',state:{strategyOperationMode:'STRATEGY_DEVS_ECONOMY'},opportunities:[{asset:'BTC',confidence:.9,risk:.01}],market:{assets:{BTC:{price:100,quoteTimestamp:now}}}});assert.equal(policy.proposals.length,0);
+console.log('PASS BTC only 7Bee, host rejection before allocation, owner-separated memory and intact historical evidence');

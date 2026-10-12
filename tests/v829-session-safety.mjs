@@ -1,0 +1,12 @@
+import {BeePolicy} from '../src/organism/beePolicy.js';
+import fs from 'node:fs';
+const p=new BeePolicy();
+if(p.bees.length!==1000) throw new Error('population != 1000');
+const a=p.bees[0]; a.positions={SPY:1}; p.setSessionMode([a.id],'DORMANT');
+if(a.sessionMode!=='MANAGE_ONLY') throw new Error('open position must force MANAGE_ONLY');
+p.setSessionMode([a.id],'LEARNING'); if(a.sessionMode!=='LEARNING') throw new Error('learning transition failed');
+const hive=fs.readFileSync(new URL('../src/organism/hiveView.js',import.meta.url),'utf8');
+for(const token of ['COGNITIVE','ECONOMIC','COMBINED','SESSION TARGET','USE TOP RANKED FOR SESSION']) if(!hive.includes(token)) throw new Error(`missing ${token}`);
+const paper=fs.readFileSync(new URL('../src/organism/paperTradingView.js',import.meta.url),'utf8');
+for(const token of ['MANAGE-ONLY','EXECUTION INTENTS','FILLED / CLOSED','BLOCKED']) if(!paper.includes(token)) throw new Error(`paper HUD missing ${token}`);
+console.log('V8.29 session/ranking safety: PASS');

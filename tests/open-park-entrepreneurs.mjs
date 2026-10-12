@@ -1,0 +1,18 @@
+﻿import assert from 'node:assert/strict';
+import {aggregateProposals,allocateResources} from '../src/organism/hiveIntelligence.js';
+import {devAnalysisReferences,summarizeDevParticipation} from '../src/organism/devExperimentParticipation.js';
+import {evaluateTheLineBehavior} from '../src/organism/rctTheLineDirective.js';
+const now=Date.now(),p=(beeId,intent='WAIT',extra={})=>({beeId,asset:'BTC',intent,confidence:.9,risk:.1,strategyId:'TEST',strategyFamily:'TREND',correlationGroup:'ONE_FEED',rctAuthorized:true,technicalConfirmed:true,...extra});
+const market={price:100,quoteTime:now,marketOpen:true,volatility:.01,liquidityNotional:10000,spreadBps:2,slippageBps:1,rewardRisk:2,exitFeasible:true};
+const context={mode:'PAPER',now,markets:{BTC:market},portfolio:{equity:100,cash:100,exposure:0,positions:{},drawdown:0,periodLoss:0}};
+const proposals=[p('LEADER','ENTRY_PROPOSAL',{chord:'ATTACK'}),p('OTHER','ENTRY_PROPOSAL',{confidence:.1,risk:.9,rctAuthorized:false,technicalConfirmed:false}),...Array.from({length:998},(_,i)=>p('WAIT'+i,'WAIT',{confidence:0,risk:1}))];
+let result=allocateResources(aggregateProposals(proposals),context);let d=result.directives[0];assert.equal(d.decision,'APPROVE');assert.deepEqual(d.supporting_bees,['LEADER']);assert.equal(d.effectiveConfidence,.9);assert.equal(d.mean_risk,.1);assert.equal(d.abstaining_bees.length,999);assert.equal(result.directives.length,1);assert.equal(d.decisionAuthority,'QUALIFIED_ENTREPRENEUR');assert.equal(d.chord,'ATTACK');assert.equal(d.chordRole,'CONTEXT_ONLY_NO_EXECUTION_VETO');
+const opposition=allocateResources(aggregateProposals([p('LEADER','ENTRY_PROPOSAL'),p('EXIT','EXIT_PROPOSAL')]),context);assert.equal(opposition.directives[0].side,'BUY');assert.equal(opposition.directives[0].decision,'APPROVE');
+const invalid=allocateResources(aggregateProposals([p('LEADER','ENTRY_PROPOSAL',{technicalConfirmed:false})]),context);assert.equal(invalid.directives[0].decision,'WAIT');
+const calibration={status:'CALIBRATED',source:'C_CONSOLIDATED_MEMORY',access:'READ_ONLY',sourceWrites:0,samples:30,minimumConfidence:.8,checkedAt:now,liveReadiness:{ready:false}};
+assert.ok(allocateResources(aggregateProposals([p('LEADER','ENTRY_PROPOSAL')]),{...context,mode:'LIVE'},{confidenceCalibration:calibration}).directives[0].reasons.includes('LIVE_SUPERMEMORY_NOT_READY'));
+calibration.liveReadiness.ready=true;assert.equal(allocateResources(aggregateProposals(proposals),{...context,mode:'LIVE'},{confidenceCalibration:calibration}).directives[0].decision,'APPROVE');
+assert.equal(evaluateTheLineBehavior({bee:{active:true,sessionMode:'OPERATING'},technical:{ready:true,entry:true},held:false,confidence:.9,risk:.1,memory:calibration,mode:'LIVE',now}).authorized,true);
+const references=devAnalysisReferences({config:{gameDevsEnabled:true},projects:[{asset:'BTC',projectId:'dev-a',stage:'COMMIT',context:{source:'market'},commit:{time:now}},{asset:'ETH',projectId:'synthetic',stage:'LEARN',context:{source:'synthetic'}}]},now);assert.equal(references[0].decisionReady,true);assert.equal(references[1].decisionReady,false);
+const summary=summarizeDevParticipation(proposals,result,references,1000);assert.equal(summary.analysisPercentage,100);assert.equal(summary.eligiblePercentage,.1);assert.equal(summary.allocatedPercentage,.1);assert.equal(summary.confidenceValidated,false);
+console.log('PASS open park: 1 entrepreneur and 999 observers, no contrary-bee veto, no unqualified execution, one fee-bearing order, LIVE memory condition, Dev participation percentages');

@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {PluginPortfolio} from '../src/organism/pluginPortfolio.js';
+import {PaperTradingView} from '../src/organism/paperTradingView.js';
+import {paperSessionOrderChart} from '../src/organism/paperOperationChart.js';
+const buy=(id,price)=>({id,event_key:'BUY'+id,asset:'NVDA',paper_or_live:'PAPER',event_type:'BUY',quantity:1,entry_price:price,timestamp:`2026-10-11T10:0${id}:00Z`});
+const sell=(id,price,net)=>({id,event_key:'SELL'+id,asset:'NVDA',paper_or_live:'PAPER',event_type:'SELL',quantity:1,exit_price:price,realized_pnl:net,timestamp:`2026-10-11T10:0${id}:00Z`});
+const finance={account:'PAPER',currency:'USD',positions:[{asset:'NVDA',quantity:1,average_entry:200,mark_price:205}],ledgerTrades:[buy(1,100),sell(2,90,-10),buy(3,200)]};
+const organism={bee:{technical:{candles:{},history:{}}},snapshot:()=>({finance:{state:finance},bee:{}})};
+const portfolio=Object.assign(Object.create(PluginPortfolio.prototype),{data:{helix:finance},organism,inspectors:{open:options=>portfolio.options=options}});
+portfolio.openPosition('helix','NVDA');let html=portfolio.options.panels().position;
+assert.match(html,/ENTRADA 200.00/);assert(!html.includes('ENTRADA 100.00'));assert.match(html,/Salida pendiente/);
+finance.ledgerTrades.push(sell(4,210,9.8));finance.positions=[];html=portfolio.options.panels().position;
+assert.match(html,/ENTRADA 200.00/);assert.match(html,/SALIDA 210.00/);assert.match(html,/NETO CONFIRMADO/);
+const view=Object.assign(Object.create(PaperTradingView.prototype),{organism,rctInspectors:{open:options=>{view.options=options;return {classList:{add:()=>{}}};}}});
+globalThis.innerWidth=1400;try{view.openRct({asset:'NVDA',status:'OPEN_POSITION'});assert.equal(view.options.active,'chart');assert.equal(view.options.key,'paper-rct:BUY3');}finally{delete globalThis.innerWidth;}
+console.log('PASS position graph links latest PAPER entry, retains its exit after closure and opens chart first');
+const ownBuy={id:'own-buy',symbol:'NKE',mode:'PAPER',realMoney:false,side:'BUY',quantity:1,price:70,at:'2026-10-11T10:00:00Z'},ownSell={...ownBuy,id:'own-sell',side:'SELL',price:71,at:'2026-10-11T10:05:00Z'};
+const ownChart=paperSessionOrderChart('NKE',[ownBuy,ownSell]);assert.match(ownChart,/data-operation-marker="BUY"/);assert.match(ownChart,/data-operation-marker="SELL"/);assert.match(ownChart,/OJO DE ÁGUILA/);assert(!ownChart.includes('NETO CONFIRMADO'));
+assert(!paperSessionOrderChart('NKE',[{...ownBuy,mode:'LIVE',realMoney:true}]).includes('data-operation-marker'));
+console.log('PASS Ojo graph uses only its own simulated orders and leaves unconfirmed net unknown');

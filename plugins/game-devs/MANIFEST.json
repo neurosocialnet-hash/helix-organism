@@ -1,0 +1,15 @@
+{
+  "id": "game-devs",
+  "version": "1.1.0-helix-adapter.1",
+  "defaultEnabled": false,
+  "memory": "GAME-DEVS MEMORY",
+  "maxInitialCohort": 7,
+  "execution": "HOST_COLLECTIVE_AUTHORIZATION_ONLY",
+  "resultProviders": [
+    "synthetic",
+    "market"
+  ],
+  "economy": "RESERVED_SEPARATE_PLUGIN",
+  "memoryPath": "D:\\Game-Devs Memory\\gamedevs.sqlite",
+  "missingMemoryPolicy": "ABORT_NO_EMPTY_FALLBACK"
+}

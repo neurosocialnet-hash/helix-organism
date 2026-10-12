@@ -1,0 +1,28 @@
+{
+  "name": "HELIX-ECONOMY",
+  "version": "2.0.0-helix-adapter.1",
+  "upstreamVersion": "2.0.0",
+  "defaultEnabled": false,
+  "memory": "ECONOMY MEMORY",
+  "entry": "economy-core.js",
+  "outputs": [
+    "GLOBAL",
+    "TEMPERATURE",
+    "ECONOMY_DATA"
+  ],
+  "decisionMaking": false,
+  "trading": false,
+  "conceptAndArchitecture": "Laksen Merzoug",
+  "implementation": "Developed with assistance from OpenAI / ChatGPT",
+  "providers": [
+    "World Bank",
+    "ECB",
+    "Frankfurter",
+    "GDELT",
+    "V8 Market Adapter"
+  ],
+  "fred": "Disabled: credentials required",
+  "syntheticFallback": false,
+  "memoryPath": "D:\\Economy Memory\\economy.sqlite",
+  "missingMemoryPolicy": "ABORT_NO_EMPTY_FALLBACK"
+}
