@@ -1,0 +1,67 @@
+name: IssueBot
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Numero de incidencia"
+        required: true
+        type: number
+      area:
+        description: "Area para verificar"
+        required: true
+        type: choice
+        options: [vfb, paper]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'issuebot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Clasificar y verificar
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue }}
+          REQUESTED_AREA: ${{ inputs.area }}
+          ISSUE_LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {appendFileSync} from 'node:fs';
+          import {spawnSync} from 'node:child_process';
+
+          const {EVENT_NAME, ISSUE_NUMBER, REQUESTED_AREA, ISSUE_LABELS, GITHUB_STEP_SUMMARY} = process.env;
+          if (!/^[1-9][0-9]*$/.test(ISSUE_NUMBER)) throw new Error('Numero de incidencia invalido');
+          const routes = new Map([
+            ['vfb', 'tests/v843-sevenbee-fusion.mjs'],
+            ['paper', 'tests/paper-operation-sync.mjs']
+          ]);
+          const labels = JSON.parse(ISSUE_LABELS || 'null') || [];
+          const areas = EVENT_NAME === 'workflow_dispatch'
+            ? [REQUESTED_AREA]
+            : [...routes.keys()].filter(area => labels.includes('issuebot:' + area));
+          if (areas.length !== 1 || !routes.has(areas[0])) {
+            appendFileSync(GITHUB_STEP_SUMMARY, '### Clasificacion pendiente\nAnade issuebot:vfb o issuebot:paper y vuelve a aplicar issuebot.\n');
+            process.exit(1);
+          }
+          const test = routes.get(areas[0]);
+          const result = spawnSync(process.execPath, [test], {stdio: 'inherit', timeout: 60000});
+          const passed = result.status === 0 && !result.error;
+          if (result.error) console.error(result.error.message);
+          appendFileSync(GITHUB_STEP_SUMMARY, [
+            '### Incidencia #' + ISSUE_NUMBER,
+            '- Area: ' + areas[0],
+            '- Prueba: `' + test + '`',
+            '- Resultado: ' + (passed ? 'Prueba superada. Revisar si cubre el fallo descrito.' : 'Prueba fallida. Consultar el registro.'),
+            ''
+          ].join('\n'));
+          process.exitCode = passed ? 0 : 1;
+          NODE
